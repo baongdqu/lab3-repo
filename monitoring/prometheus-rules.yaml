@@ -1,0 +1,57 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: lab3-alert-rules
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+    app.kubernetes.io/part-of: nt548-lab3
+spec:
+  groups:
+    - name: nt548-lab3-app.rules
+      interval: 15s
+      rules:
+        - alert: NT548Lab3AppDown
+          expr: max by (job) (up{namespace="lab3-app"}) == 0
+          for: 1m
+          labels:
+            severity: critical
+            team: nt548-lab3
+          annotations:
+            summary: "Ứng dụng {{ $labels.job }} đang down"
+            description: "Tất cả target Prometheus của service {{ $labels.job }} trong namespace lab3-app đều DOWN trong hơn 1 phút."
+        - alert: NT548Lab3AppHighErrorRate
+          expr: |
+            sum by (job) (rate(http_requests_total{namespace="lab3-app",status=~"5.."}[2m]))
+            /
+            clamp_min(sum by (job) (rate(http_requests_total{namespace="lab3-app"}[2m])), 1e-9)
+            > 0.05
+          for: 1m
+          labels:
+            severity: warning
+            team: nt548-lab3
+          annotations:
+            summary: "Ứng dụng {{ $labels.job }} có tỷ lệ lỗi 5xx > 5%"
+            description: "Service {{ $labels.job }} có tỷ lệ response 5xx là {{ $value | humanizePercentage }} trong 2 phút gần nhất (ngưỡng 5%)."
+        - alert: NT548Lab3AppHighLatency
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le, job) (rate(http_request_duration_seconds_bucket{namespace="lab3-app"}[3m]))
+            ) > 1
+          for: 2m
+          labels:
+            severity: warning
+            team: nt548-lab3
+          annotations:
+            summary: "Ứng dụng {{ $labels.job }} có p95 latency > 1 giây"
+            description: "p95 HTTP latency của {{ $labels.job }} là {{ $value | humanizeDuration }} trong 3 phút gần nhất (ngưỡng 1s)."
+        - alert: NT548Lab3NodeCPUHigh
+          expr: |
+            (100 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+          for: 2m
+          labels:
+            severity: warning
+            team: nt548-lab3
+          annotations:
+            summary: "Node {{ $labels.instance }} có CPU sử dụng > 80%"
+            description: "Mức sử dụng CPU của node {{ $labels.instance }} là {{ $value | printf \"%.1f\" }}% trong 5 phút gần nhất (ngưỡng 80%)."

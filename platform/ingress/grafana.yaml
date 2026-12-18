@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lab3-grafana
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: nt548-lab3
+  annotations:
+    cert-manager.io/cluster-issuer: lab3-selfsigned
+spec:
+  ingressClassName: cilium
+  tls:
+    - hosts:
+        - grafana.lab3.test
+      secretName: lab3-grafana-tls
+  rules:
+    - host: grafana.lab3.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kube-prometheus-stack-grafana
+                port:
+                  number: 80

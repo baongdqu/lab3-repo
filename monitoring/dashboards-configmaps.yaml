@@ -1,0 +1,349 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab3-dashboard-namespace-overview
+  namespace: monitoring
+  labels:
+    grafana_dashboard: '1'
+    app.kubernetes.io/part-of: nt548-lab3
+data:
+  namespace-overview.json: "{\n  \"annotations\": {\n    \"list\": []\n  },\n  \"\
+    description\": \"NT548 Lab 3 - custom namespace overview dashboard (authored for\
+    \ this lab; not a bundled chart dashboard). Use the Namespace variable to filter\
+    \ every panel.\",\n  \"editable\": true,\n  \"graphTooltip\": 1,\n  \"links\"\
+    : [],\n  \"refresh\": \"15s\",\n  \"schemaVersion\": 41,\n  \"tags\": [\n    \"\
+    nt548\",\n    \"lab3\",\n    \"namespace\",\n    \"kubernetes\"\n  ],\n  \"templating\"\
+    : {\n    \"list\": [\n      {\n        \"name\": \"namespace\",\n        \"label\"\
+    : \"Namespace\",\n        \"type\": \"query\",\n        \"datasource\": {\n  \
+    \        \"type\": \"prometheus\",\n          \"uid\": \"prometheus\"\n      \
+    \  },\n        \"definition\": \"label_values(kube_pod_info, namespace)\",\n \
+    \       \"query\": \"label_values(kube_pod_info, namespace)\",\n        \"refresh\"\
+    : 1,\n        \"sort\": 1,\n        \"multi\": true,\n        \"includeAll\":\
+    \ true,\n        \"allValue\": \".*\",\n        \"hide\": 0,\n        \"current\"\
+    : {\n          \"selected\": true,\n          \"text\": [\n            \"All\"\
+    \n          ],\n          \"value\": [\n            \"$__all\"\n          ]\n\
+    \        },\n        \"options\": []\n      }\n    ]\n  },\n  \"time\": {\n  \
+    \  \"from\": \"now-30m\",\n    \"to\": \"now\"\n  },\n  \"timezone\": \"browser\"\
+    ,\n  \"title\": \"NT548 Lab 3 - Namespace Overview\",\n  \"uid\": \"nt548-lab3-namespace-overview\"\
+    ,\n  \"version\": 1,\n  \"panels\": [\n    {\n      \"datasource\": {\n      \
+    \  \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n    \
+    \  \"description\": \"Tổng CPU usage (cores) của các container đang chạy trong\
+    \ từng namespace. Lọc theo biến $namespace. Nguồn: kubelet cAdvisor qua Prometheus.\"\
+    ,\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"color\": {\n\
+    \            \"mode\": \"palette-classic\"\n          },\n          \"unit\":\
+    \ \"cores\",\n          \"min\": 0,\n          \"custom\": {\n            \"axisCenteredZero\"\
+    : false,\n            \"axisColorMode\": \"text\",\n            \"axisLabel\"\
+    : \"\",\n            \"axisPlacement\": \"auto\",\n            \"barAlignment\"\
+    : 0,\n            \"drawStyle\": \"line\",\n            \"fillOpacity\": 8,\n\
+    \            \"gradientMode\": \"none\",\n            \"hideFrom\": {\n      \
+    \        \"legend\": false,\n              \"tooltip\": false,\n             \
+    \ \"viz\": false\n            },\n            \"lineInterpolation\": \"linear\"\
+    ,\n            \"lineWidth\": 1,\n            \"pointSize\": 5,\n            \"\
+    scaleDistribution\": {\n              \"type\": \"linear\"\n            },\n \
+    \           \"showPoints\": \"never\",\n            \"spanNulls\": false,\n  \
+    \          \"stacking\": {\n              \"group\": \"A\",\n              \"\
+    mode\": \"none\"\n            },\n            \"thresholdsStyle\": {\n       \
+    \       \"mode\": \"off\"\n            }\n          },\n          \"mappings\"\
+    : []\n        },\n        \"overrides\": []\n      },\n      \"gridPos\": {\n\
+    \        \"h\": 8,\n        \"w\": 12,\n        \"x\": 0,\n        \"y\": 0\n\
+    \      },\n      \"id\": 1,\n      \"options\": {\n        \"legend\": {\n   \
+    \       \"calcs\": [\n            \"lastNotNull\"\n          ],\n          \"\
+    displayMode\": \"table\",\n          \"placement\": \"bottom\",\n          \"\
+    showLegend\": true\n        },\n        \"tooltip\": {\n          \"mode\": \"\
+    multi\",\n          \"sort\": \"desc\"\n        }\n      },\n      \"targets\"\
+    : [\n        {\n          \"datasource\": {\n            \"type\": \"prometheus\"\
+    ,\n            \"uid\": \"prometheus\"\n          },\n          \"editorMode\"\
+    : \"code\",\n          \"expr\": \"sum by (namespace) (rate(container_cpu_usage_seconds_total{namespace=~\\\
+    \"$namespace\\\", cpu=\\\"total\\\"}[5m]))\",\n          \"legendFormat\": \"\
+    {{namespace}}\",\n          \"refId\": \"A\",\n          \"range\": true\n   \
+    \     }\n      ],\n      \"title\": \"CPU sử dụng theo Namespace\",\n      \"\
+    type\": \"timeseries\"\n    },\n    {\n      \"datasource\": {\n        \"type\"\
+    : \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"description\"\
+    : \"Tổng bộ nhớ working set (bytes) của container trong từng namespace. Lọc theo\
+    \ biến $namespace. Nguồn: kubelet cAdvisor.\",\n      \"fieldConfig\": {\n   \
+    \     \"defaults\": {\n          \"color\": {\n            \"mode\": \"palette-classic\"\
+    \n          },\n          \"unit\": \"bytes\",\n          \"min\": 0,\n      \
+    \    \"custom\": {\n            \"axisCenteredZero\": false,\n            \"axisColorMode\"\
+    : \"text\",\n            \"axisLabel\": \"\",\n            \"axisPlacement\":\
+    \ \"auto\",\n            \"barAlignment\": 0,\n            \"drawStyle\": \"line\"\
+    ,\n            \"fillOpacity\": 8,\n            \"gradientMode\": \"none\",\n\
+    \            \"hideFrom\": {\n              \"legend\": false,\n             \
+    \ \"tooltip\": false,\n              \"viz\": false\n            },\n        \
+    \    \"lineInterpolation\": \"linear\",\n            \"lineWidth\": 1,\n     \
+    \       \"pointSize\": 5,\n            \"scaleDistribution\": {\n            \
+    \  \"type\": \"linear\"\n            },\n            \"showPoints\": \"never\"\
+    ,\n            \"spanNulls\": false,\n            \"stacking\": {\n          \
+    \    \"group\": \"A\",\n              \"mode\": \"none\"\n            },\n   \
+    \         \"thresholdsStyle\": {\n              \"mode\": \"off\"\n          \
+    \  }\n          },\n          \"mappings\": []\n        },\n        \"overrides\"\
+    : []\n      },\n      \"gridPos\": {\n        \"h\": 8,\n        \"w\": 12,\n\
+    \        \"x\": 12,\n        \"y\": 0\n      },\n      \"id\": 2,\n      \"options\"\
+    : {\n        \"legend\": {\n          \"calcs\": [\n            \"lastNotNull\"\
+    \n          ],\n          \"displayMode\": \"table\",\n          \"placement\"\
+    : \"bottom\",\n          \"showLegend\": true\n        },\n        \"tooltip\"\
+    : {\n          \"mode\": \"multi\",\n          \"sort\": \"desc\"\n        }\n\
+    \      },\n      \"targets\": [\n        {\n          \"datasource\": {\n    \
+    \        \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n    \
+    \      },\n          \"editorMode\": \"code\",\n          \"expr\": \"sum by (namespace)\
+    \ (container_memory_working_set_bytes{namespace=~\\\"$namespace\\\"})\",\n   \
+    \       \"legendFormat\": \"{{namespace}}\",\n          \"refId\": \"A\",\n  \
+    \        \"range\": true\n        }\n      ],\n      \"title\": \"RAM working\
+    \ set theo Namespace\",\n      \"type\": \"timeseries\"\n    },\n    {\n     \
+    \ \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\
+    \n      },\n      \"description\": \"Số pod hiện có trong mỗi namespace (kube_pod_info\
+    \ từ kube-state-metrics). Lọc theo biến $namespace.\",\n      \"fieldConfig\"\
+    : {\n        \"defaults\": {\n          \"color\": {\n            \"mode\": \"\
+    palette-classic\"\n          },\n          \"mappings\": [],\n          \"unit\"\
+    : \"short\",\n          \"thresholds\": {\n            \"mode\": \"absolute\"\
+    ,\n            \"steps\": [\n              {\n                \"color\": \"green\"\
+    ,\n                \"value\": null\n              }\n            ]\n         \
+    \ }\n        },\n        \"overrides\": []\n      },\n      \"gridPos\": {\n \
+    \       \"h\": 8,\n        \"w\": 12,\n        \"x\": 0,\n        \"y\": 8\n \
+    \     },\n      \"id\": 3,\n      \"options\": {\n        \"colorMode\": \"value\"\
+    ,\n        \"graphMode\": \"none\",\n        \"justifyMode\": \"auto\",\n    \
+    \    \"orientation\": \"auto\",\n        \"reduceOptions\": {\n          \"calcs\"\
+    : [\n            \"lastNotNull\"\n          ],\n          \"fields\": \"\",\n\
+    \          \"values\": false\n        },\n        \"textMode\": \"auto\"\n   \
+    \   },\n      \"targets\": [\n        {\n          \"datasource\": {\n       \
+    \     \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n       \
+    \   },\n          \"editorMode\": \"code\",\n          \"expr\": \"count by (namespace)\
+    \ (kube_pod_info{namespace=~\\\"$namespace\\\"})\",\n          \"legendFormat\"\
+    : \"{{namespace}}\",\n          \"refId\": \"A\",\n          \"range\": false,\n\
+    \          \"instant\": true\n        }\n      ],\n      \"title\": \"Số lượng\
+    \ Pod theo Namespace\",\n      \"type\": \"stat\"\n    },\n    {\n      \"datasource\"\
+    : {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n    \
+    \  },\n      \"description\": \"Số pod theo phase (Running/Pending/Failed/Succeeded/Unknown)\
+    \ cho từng namespace. Lọc theo biến $namespace. Nguồn: kube_pod_status_phase từ\
+    \ kube-state-metrics.\",\n      \"fieldConfig\": {\n        \"defaults\": {\n\
+    \          \"color\": {\n            \"mode\": \"palette-classic\"\n         \
+    \ },\n          \"unit\": \"short\",\n          \"min\": 0,\n          \"custom\"\
+    : {\n            \"axisCenteredZero\": false,\n            \"axisColorMode\":\
+    \ \"text\",\n            \"axisLabel\": \"\",\n            \"axisPlacement\":\
+    \ \"auto\",\n            \"barAlignment\": 0,\n            \"drawStyle\": \"line\"\
+    ,\n            \"fillOpacity\": 12,\n            \"gradientMode\": \"none\",\n\
+    \            \"hideFrom\": {\n              \"legend\": false,\n             \
+    \ \"tooltip\": false,\n              \"viz\": false\n            },\n        \
+    \    \"lineInterpolation\": \"linear\",\n            \"lineWidth\": 1,\n     \
+    \       \"pointSize\": 5,\n            \"scaleDistribution\": {\n            \
+    \  \"type\": \"linear\"\n            },\n            \"showPoints\": \"never\"\
+    ,\n            \"spanNulls\": false,\n            \"stacking\": {\n          \
+    \    \"group\": \"A\",\n              \"mode\": \"normal\"\n            },\n \
+    \           \"thresholdsStyle\": {\n              \"mode\": \"off\"\n        \
+    \    }\n          },\n          \"mappings\": [],\n          \"decimals\": 0\n\
+    \        },\n        \"overrides\": []\n      },\n      \"gridPos\": {\n     \
+    \   \"h\": 8,\n        \"w\": 12,\n        \"x\": 12,\n        \"y\": 8\n    \
+    \  },\n      \"id\": 4,\n      \"options\": {\n        \"legend\": {\n       \
+    \   \"calcs\": [\n            \"lastNotNull\"\n          ],\n          \"displayMode\"\
+    : \"table\",\n          \"placement\": \"bottom\",\n          \"showLegend\":\
+    \ true\n        },\n        \"tooltip\": {\n          \"mode\": \"multi\",\n \
+    \         \"sort\": \"desc\"\n        }\n      },\n      \"targets\": [\n    \
+    \    {\n          \"datasource\": {\n            \"type\": \"prometheus\",\n \
+    \           \"uid\": \"prometheus\"\n          },\n          \"editorMode\": \"\
+    code\",\n          \"expr\": \"sum by (namespace, phase) (kube_pod_status_phase{namespace=~\\\
+    \"$namespace\\\", phase=~\\\"Running|Pending|Failed|Succeeded|Unknown\\\"} > 0)\"\
+    ,\n          \"legendFormat\": \"{{namespace}} / {{phase}}\",\n          \"refId\"\
+    : \"A\",\n          \"range\": true\n        }\n      ],\n      \"title\": \"\
+    Trạng thái Pod theo Namespace\",\n      \"type\": \"timeseries\"\n    }\n  ]\n\
+    }\n"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab3-dashboard-app-metrics
+  namespace: monitoring
+  labels:
+    grafana_dashboard: '1'
+    app.kubernetes.io/part-of: nt548-lab3
+data:
+  app-metrics.json: "{\n  \"annotations\": {\n    \"list\": []\n  },\n  \"description\"\
+    : \"NT548 Lab 3 - custom application dashboard for api-gateway, catalog-service\
+    \ and orders-service in namespace lab3-app. Metrics are exposed by the apps at\
+    \ /metrics and scraped by the Lab 3 ServiceMonitor.\",\n  \"editable\": true,\n\
+    \  \"graphTooltip\": 1,\n  \"links\": [],\n  \"refresh\": \"15s\",\n  \"schemaVersion\"\
+    : 41,\n  \"tags\": [\n    \"nt548\",\n    \"lab3\",\n    \"application\",\n  \
+    \  \"prometheus\"\n  ],\n  \"templating\": {\n    \"list\": []\n  },\n  \"time\"\
+    : {\n    \"from\": \"now-30m\",\n    \"to\": \"now\"\n  },\n  \"timezone\": \"\
+    browser\",\n  \"title\": \"NT548 Lab 3 - Application Metrics\",\n  \"uid\": \"\
+    nt548-lab3-app-metrics\",\n  \"version\": 1,\n  \"panels\": [\n    {\n      \"\
+    datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\
+    \n      },\n      \"description\": \"Tốc độ request/giây của 3 microservice, tách\
+    \ theo route template. Đã ẩn các probe /health và /ready để tập trung vào traffic\
+    \ nghiệp vụ. Metric: http_requests_total.\",\n      \"fieldConfig\": {\n     \
+    \   \"defaults\": {\n          \"color\": {\n            \"mode\": \"palette-classic\"\
+    \n          },\n          \"unit\": \"reqps\",\n          \"min\": 0,\n      \
+    \    \"custom\": {\n            \"axisCenteredZero\": false,\n            \"axisColorMode\"\
+    : \"text\",\n            \"axisLabel\": \"\",\n            \"axisPlacement\":\
+    \ \"auto\",\n            \"barAlignment\": 0,\n            \"drawStyle\": \"line\"\
+    ,\n            \"fillOpacity\": 8,\n            \"gradientMode\": \"none\",\n\
+    \            \"hideFrom\": {\n              \"legend\": false,\n             \
+    \ \"tooltip\": false,\n              \"viz\": false\n            },\n        \
+    \    \"lineInterpolation\": \"linear\",\n            \"lineWidth\": 1,\n     \
+    \       \"pointSize\": 5,\n            \"scaleDistribution\": {\n            \
+    \  \"type\": \"linear\"\n            },\n            \"showPoints\": \"never\"\
+    ,\n            \"spanNulls\": false,\n            \"stacking\": {\n          \
+    \    \"group\": \"A\",\n              \"mode\": \"none\"\n            },\n   \
+    \         \"thresholdsStyle\": {\n              \"mode\": \"off\"\n          \
+    \  }\n          },\n          \"mappings\": []\n        },\n        \"overrides\"\
+    : []\n      },\n      \"gridPos\": {\n        \"h\": 8,\n        \"w\": 12,\n\
+    \        \"x\": 0,\n        \"y\": 0\n      },\n      \"id\": 1,\n      \"options\"\
+    : {\n        \"legend\": {\n          \"calcs\": [\n            \"lastNotNull\"\
+    \n          ],\n          \"displayMode\": \"table\",\n          \"placement\"\
+    : \"bottom\",\n          \"showLegend\": true\n        },\n        \"tooltip\"\
+    : {\n          \"mode\": \"multi\",\n          \"sort\": \"desc\"\n        }\n\
+    \      },\n      \"targets\": [\n        {\n          \"datasource\": {\n    \
+    \        \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n    \
+    \      },\n          \"editorMode\": \"code\",\n          \"expr\": \"sum by (job,\
+    \ route) (rate(http_requests_total{namespace=\\\"lab3-app\\\", route!~\\\"/health|/ready\\\
+    \"}[2m]))\",\n          \"legendFormat\": \"{{job}} · {{route}}\",\n         \
+    \ \"refId\": \"A\",\n          \"range\": true\n        }\n      ],\n      \"\
+    title\": \"HTTP request rate theo service & route\",\n      \"type\": \"timeseries\"\
+    \n    },\n    {\n      \"datasource\": {\n        \"type\": \"prometheus\",\n\
+    \        \"uid\": \"prometheus\"\n      },\n      \"description\": \"Phần trăm\
+    \ response 5xx trên tổng response của từng service. Ngưỡng cảnh báo Lab 3: > 5%\
+    \ trong 2 phút. Khi bật FAIL_RATE=1 trên api-gateway, panel này sẽ tăng vọt.\"\
+    ,\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"color\": {\n\
+    \            \"mode\": \"palette-classic\"\n          },\n          \"unit\":\
+    \ \"percent\",\n          \"min\": 0,\n          \"custom\": {\n            \"\
+    axisCenteredZero\": false,\n            \"axisColorMode\": \"text\",\n       \
+    \     \"axisLabel\": \"\",\n            \"axisPlacement\": \"auto\",\n       \
+    \     \"barAlignment\": 0,\n            \"drawStyle\": \"line\",\n           \
+    \ \"fillOpacity\": 8,\n            \"gradientMode\": \"none\",\n            \"\
+    hideFrom\": {\n              \"legend\": false,\n              \"tooltip\": false,\n\
+    \              \"viz\": false\n            },\n            \"lineInterpolation\"\
+    : \"linear\",\n            \"lineWidth\": 1,\n            \"pointSize\": 5,\n\
+    \            \"scaleDistribution\": {\n              \"type\": \"linear\"\n  \
+    \          },\n            \"showPoints\": \"never\",\n            \"spanNulls\"\
+    : false,\n            \"stacking\": {\n              \"group\": \"A\",\n     \
+    \         \"mode\": \"none\"\n            },\n            \"thresholdsStyle\"\
+    : {\n              \"mode\": \"off\"\n            }\n          },\n          \"\
+    mappings\": [],\n          \"decimals\": 2,\n          \"thresholds\": {\n   \
+    \         \"mode\": \"absolute\",\n            \"steps\": [\n              {\n\
+    \                \"color\": \"green\",\n                \"value\": null\n    \
+    \          },\n              {\n                \"color\": \"orange\",\n     \
+    \           \"value\": 1\n              },\n              {\n                \"\
+    color\": \"red\",\n                \"value\": 5\n              }\n           \
+    \ ]\n          }\n        },\n        \"overrides\": []\n      },\n      \"gridPos\"\
+    : {\n        \"h\": 8,\n        \"w\": 12,\n        \"x\": 12,\n        \"y\"\
+    : 0\n      },\n      \"id\": 2,\n      \"options\": {\n        \"legend\": {\n\
+    \          \"calcs\": [\n            \"lastNotNull\"\n          ],\n         \
+    \ \"displayMode\": \"table\",\n          \"placement\": \"bottom\",\n        \
+    \  \"showLegend\": true\n        },\n        \"tooltip\": {\n          \"mode\"\
+    : \"multi\",\n          \"sort\": \"desc\"\n        }\n      },\n      \"targets\"\
+    : [\n        {\n          \"datasource\": {\n            \"type\": \"prometheus\"\
+    ,\n            \"uid\": \"prometheus\"\n          },\n          \"editorMode\"\
+    : \"code\",\n          \"expr\": \"100 * (sum by (job) (rate(http_requests_total{namespace=\\\
+    \"lab3-app\\\", status=~\\\"5..\\\", route!~\\\"/health|/ready\\\"}[2m])) or 0\
+    \ * sum by (job) (rate(http_requests_total{namespace=\\\"lab3-app\\\", route!~\\\
+    \"/health|/ready\\\"}[2m]))) / clamp_min(sum by (job) (rate(http_requests_total{namespace=\\\
+    \"lab3-app\\\", route!~\\\"/health|/ready\\\"}[2m])), 1e-9)\",\n          \"legendFormat\"\
+    : \"{{job}}\",\n          \"refId\": \"A\",\n          \"range\": true\n     \
+    \   }\n      ],\n      \"title\": \"Tỷ lệ lỗi HTTP 5xx (%)\",\n      \"type\"\
+    : \"timeseries\"\n    },\n    {\n      \"datasource\": {\n        \"type\": \"\
+    prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"description\"\
+    : \"p95 latency (giây) tính từ histogram http_request_duration_seconds_bucket\
+    \ trong 3 phút. Ngưỡng cảnh báo Lab 3: > 1 giây. Dùng SLOW_MS để tạo độ trễ demo.\"\
+    ,\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"color\": {\n\
+    \            \"mode\": \"palette-classic\"\n          },\n          \"unit\":\
+    \ \"s\",\n          \"min\": 0,\n          \"custom\": {\n            \"axisCenteredZero\"\
+    : false,\n            \"axisColorMode\": \"text\",\n            \"axisLabel\"\
+    : \"\",\n            \"axisPlacement\": \"auto\",\n            \"barAlignment\"\
+    : 0,\n            \"drawStyle\": \"line\",\n            \"fillOpacity\": 8,\n\
+    \            \"gradientMode\": \"none\",\n            \"hideFrom\": {\n      \
+    \        \"legend\": false,\n              \"tooltip\": false,\n             \
+    \ \"viz\": false\n            },\n            \"lineInterpolation\": \"linear\"\
+    ,\n            \"lineWidth\": 1,\n            \"pointSize\": 5,\n            \"\
+    scaleDistribution\": {\n              \"type\": \"linear\"\n            },\n \
+    \           \"showPoints\": \"never\",\n            \"spanNulls\": false,\n  \
+    \          \"stacking\": {\n              \"group\": \"A\",\n              \"\
+    mode\": \"none\"\n            },\n            \"thresholdsStyle\": {\n       \
+    \       \"mode\": \"off\"\n            }\n          },\n          \"mappings\"\
+    : [],\n          \"decimals\": 3,\n          \"thresholds\": {\n            \"\
+    mode\": \"absolute\",\n            \"steps\": [\n              {\n           \
+    \     \"color\": \"green\",\n                \"value\": null\n              },\n\
+    \              {\n                \"color\": \"orange\",\n                \"value\"\
+    : 0.5\n              },\n              {\n                \"color\": \"red\",\n\
+    \                \"value\": 1\n              }\n            ]\n          }\n \
+    \       },\n        \"overrides\": []\n      },\n      \"gridPos\": {\n      \
+    \  \"h\": 8,\n        \"w\": 12,\n        \"x\": 0,\n        \"y\": 8\n      },\n\
+    \      \"id\": 3,\n      \"options\": {\n        \"legend\": {\n          \"calcs\"\
+    : [\n            \"lastNotNull\"\n          ],\n          \"displayMode\": \"\
+    table\",\n          \"placement\": \"bottom\",\n          \"showLegend\": true\n\
+    \        },\n        \"tooltip\": {\n          \"mode\": \"multi\",\n        \
+    \  \"sort\": \"desc\"\n        }\n      },\n      \"targets\": [\n        {\n\
+    \          \"datasource\": {\n            \"type\": \"prometheus\",\n        \
+    \    \"uid\": \"prometheus\"\n          },\n          \"editorMode\": \"code\"\
+    ,\n          \"expr\": \"histogram_quantile(0.95, sum by (le, job) (rate(http_request_duration_seconds_bucket{namespace=\\\
+    \"lab3-app\\\", route!~\\\"/health|/ready\\\"}[3m])))\",\n          \"legendFormat\"\
+    : \"{{job}}\",\n          \"refId\": \"A\",\n          \"range\": true\n     \
+    \   }\n      ],\n      \"title\": \"HTTP p95 latency theo service\",\n      \"\
+    type\": \"timeseries\"\n    },\n    {\n      \"datasource\": {\n        \"type\"\
+    : \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"description\"\
+    : \"Số replica Deployment hiện sẵn sàng và số replica mong muốn cho api-gateway\
+    \ (2) và hai service còn lại (1). Lấy từ kube-state-metrics: kube_deployment_status_replicas_available\
+    \ và kube_deployment_spec_replicas.\",\n      \"fieldConfig\": {\n        \"defaults\"\
+    : {\n          \"color\": {\n            \"mode\": \"palette-classic\"\n     \
+    \     },\n          \"unit\": \"short\",\n          \"min\": 0,\n          \"\
+    custom\": {\n            \"axisCenteredZero\": false,\n            \"axisColorMode\"\
+    : \"text\",\n            \"axisLabel\": \"\",\n            \"axisPlacement\":\
+    \ \"auto\",\n            \"barAlignment\": 0,\n            \"drawStyle\": \"line\"\
+    ,\n            \"fillOpacity\": 8,\n            \"gradientMode\": \"none\",\n\
+    \            \"hideFrom\": {\n              \"legend\": false,\n             \
+    \ \"tooltip\": false,\n              \"viz\": false\n            },\n        \
+    \    \"lineInterpolation\": \"linear\",\n            \"lineWidth\": 1,\n     \
+    \       \"pointSize\": 5,\n            \"scaleDistribution\": {\n            \
+    \  \"type\": \"linear\"\n            },\n            \"showPoints\": \"never\"\
+    ,\n            \"spanNulls\": false,\n            \"stacking\": {\n          \
+    \    \"group\": \"A\",\n              \"mode\": \"none\"\n            },\n   \
+    \         \"thresholdsStyle\": {\n              \"mode\": \"off\"\n          \
+    \  }\n          },\n          \"mappings\": [],\n          \"decimals\": 0\n \
+    \       },\n        \"overrides\": []\n      },\n      \"gridPos\": {\n      \
+    \  \"h\": 8,\n        \"w\": 12,\n        \"x\": 12,\n        \"y\": 8\n     \
+    \ },\n      \"id\": 4,\n      \"options\": {\n        \"legend\": {\n        \
+    \  \"calcs\": [\n            \"lastNotNull\"\n          ],\n          \"displayMode\"\
+    : \"table\",\n          \"placement\": \"bottom\",\n          \"showLegend\":\
+    \ true\n        },\n        \"tooltip\": {\n          \"mode\": \"multi\",\n \
+    \         \"sort\": \"desc\"\n        }\n      },\n      \"targets\": [\n    \
+    \    {\n          \"datasource\": {\n            \"type\": \"prometheus\",\n \
+    \           \"uid\": \"prometheus\"\n          },\n          \"editorMode\": \"\
+    code\",\n          \"expr\": \"kube_deployment_status_replicas_available{namespace=\\\
+    \"lab3-app\\\"}\",\n          \"legendFormat\": \"{{deployment}} available\",\n\
+    \          \"refId\": \"A\",\n          \"range\": true\n        },\n        {\n\
+    \          \"datasource\": {\n            \"type\": \"prometheus\",\n        \
+    \    \"uid\": \"prometheus\"\n          },\n          \"editorMode\": \"code\"\
+    ,\n          \"expr\": \"kube_deployment_spec_replicas{namespace=\\\"lab3-app\\\
+    \"}\",\n          \"legendFormat\": \"{{deployment}} desired\",\n          \"\
+    refId\": \"B\",\n          \"range\": true\n        }\n      ],\n      \"title\"\
+    : \"Số lượng replica (available / desired)\",\n      \"type\": \"timeseries\"\n\
+    \    },\n    {\n      \"datasource\": {\n        \"type\": \"prometheus\",\n \
+    \       \"uid\": \"prometheus\"\n      },\n      \"description\": \"Phân bố request/giây\
+    \ theo status code (200, 201, 404, 5xx...). Trong lúc demo FAIL_RATE, các series\
+    \ 500 sẽ xuất hiện và tăng lên.\",\n      \"fieldConfig\": {\n        \"defaults\"\
+    : {\n          \"color\": {\n            \"mode\": \"palette-classic\"\n     \
+    \     },\n          \"unit\": \"reqps\",\n          \"min\": 0,\n          \"\
+    custom\": {\n            \"axisCenteredZero\": false,\n            \"axisColorMode\"\
+    : \"text\",\n            \"axisLabel\": \"\",\n            \"axisPlacement\":\
+    \ \"auto\",\n            \"barAlignment\": 0,\n            \"drawStyle\": \"line\"\
+    ,\n            \"fillOpacity\": 12,\n            \"gradientMode\": \"none\",\n\
+    \            \"hideFrom\": {\n              \"legend\": false,\n             \
+    \ \"tooltip\": false,\n              \"viz\": false\n            },\n        \
+    \    \"lineInterpolation\": \"linear\",\n            \"lineWidth\": 1,\n     \
+    \       \"pointSize\": 5,\n            \"scaleDistribution\": {\n            \
+    \  \"type\": \"linear\"\n            },\n            \"showPoints\": \"never\"\
+    ,\n            \"spanNulls\": false,\n            \"stacking\": {\n          \
+    \    \"group\": \"A\",\n              \"mode\": \"normal\"\n            },\n \
+    \           \"thresholdsStyle\": {\n              \"mode\": \"off\"\n        \
+    \    }\n          },\n          \"mappings\": []\n        },\n        \"overrides\"\
+    : []\n      },\n      \"gridPos\": {\n        \"h\": 8,\n        \"w\": 24,\n\
+    \        \"x\": 0,\n        \"y\": 16\n      },\n      \"id\": 5,\n      \"options\"\
+    : {\n        \"legend\": {\n          \"calcs\": [\n            \"lastNotNull\"\
+    \n          ],\n          \"displayMode\": \"table\",\n          \"placement\"\
+    : \"bottom\",\n          \"showLegend\": true\n        },\n        \"tooltip\"\
+    : {\n          \"mode\": \"multi\",\n          \"sort\": \"desc\"\n        }\n\
+    \      },\n      \"targets\": [\n        {\n          \"datasource\": {\n    \
+    \        \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n    \
+    \      },\n          \"editorMode\": \"code\",\n          \"expr\": \"sum by (status)\
+    \ (rate(http_requests_total{namespace=\\\"lab3-app\\\", route!~\\\"/health|/ready\\\
+    \"}[2m]))\",\n          \"legendFormat\": \"HTTP {{status}}\",\n          \"refId\"\
+    : \"A\",\n          \"range\": true\n        }\n      ],\n      \"title\": \"\
+    Request rate theo mã HTTP status\",\n      \"type\": \"timeseries\"\n    }\n \
+    \ ]\n}\n"

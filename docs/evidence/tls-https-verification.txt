@@ -1,0 +1,20 @@
+# TLS verification - 2026-12-18 17:53:53 +07:00
+# cert-manager ClusterIssuer: lab3-selfsigned (SelfSigned). curl used --cacert with the issued public certificate.
+[prometheus] Subject=
+[prometheus] Issuer=
+[prometheus] Validity=2026-12-18 16:28:26 -> 2027-03-18 16:28:26
+[prometheus] SubjectAltName=DNS Name=prometheus.lab3.test
+[prometheus] GET https://prometheus.lab3.test:52887/-/ready -> HTTP=200 ssl_verify_result=0 remote_ip=127.0.0.1 size=28
+[prometheus] body: Prometheus Server is Ready.
+[alertmanager] Subject=
+[alertmanager] Issuer=
+[alertmanager] Validity=2026-12-18 16:28:26 -> 2027-03-18 16:28:26
+[alertmanager] SubjectAltName=DNS Name=alertmanager.lab3.test
+[alertmanager] GET https://alertmanager.lab3.test:52887/-/ready -> HTTP=200 ssl_verify_result=0 remote_ip=127.0.0.1 size=2
+[alertmanager] body: OK
+[grafana] Subject=
+[grafana] Issuer=
+[grafana] Validity=2026-12-18 16:28:27 -> 2027-03-18 16:28:27
+[grafana] SubjectAltName=DNS Name=grafana.lab3.test
+[grafana] GET https://grafana.lab3.test:52887/api/health -> HTTP=200 ssl_verify_result=0 remote_ip=127.0.0.1 size=101
+[grafana] body: {   "database": "ok",   "version": "13.4.0",   "commit": "e360c799eda31299e1a21c9c4054af28750ded35" }

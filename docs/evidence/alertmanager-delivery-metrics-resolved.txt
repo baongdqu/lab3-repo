@@ -1,0 +1,34 @@
+﻿# Captured 2026-12-18 17:44:05 +07:00 after the alert resolved. Counters are cumulative for this Alertmanager process.
+alertmanager_alerts_received_total{status="firing",version="v2"} 11
+alertmanager_alerts_received_total{status="resolved",version="v2"} 8
+alertmanager_notification_latency_seconds_count{integration="email"} 4
+alertmanager_notification_latency_seconds_count{integration="slack"} 4
+alertmanager_notifications_failed_total{integration="email",reason="authError"} 0
+alertmanager_notifications_failed_total{integration="email",reason="clientError"} 0
+alertmanager_notifications_failed_total{integration="email",reason="configError"} 0
+alertmanager_notifications_failed_total{integration="email",reason="contextCanceled"} 0
+alertmanager_notifications_failed_total{integration="email",reason="contextDeadlineExceeded"} 0
+alertmanager_notifications_failed_total{integration="email",reason="encodingError"} 0
+alertmanager_notifications_failed_total{integration="email",reason="fileReadError"} 0
+alertmanager_notifications_failed_total{integration="email",reason="missingContext"} 0
+alertmanager_notifications_failed_total{integration="email",reason="other"} 0
+alertmanager_notifications_failed_total{integration="email",reason="rateLimited"} 0
+alertmanager_notifications_failed_total{integration="email",reason="requestError"} 0
+alertmanager_notifications_failed_total{integration="email",reason="serverError"} 0
+alertmanager_notifications_failed_total{integration="email",reason="templateError"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="authError"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="clientError"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="configError"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="contextCanceled"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="contextDeadlineExceeded"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="encodingError"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="fileReadError"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="missingContext"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="other"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="rateLimited"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="requestError"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="serverError"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="templateError"} 0
+alertmanager_notifications_total{integration="email"} 4
+alertmanager_notifications_total{integration="slack"} 4
+

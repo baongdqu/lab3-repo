@@ -1,0 +1,113 @@
+# NT548 Lab 03 — kube-prometheus-stack Helm values.
+# Chart: prometheus-community/kube-prometheus-stack 96.7.0 (app v0.95.2)
+# Install:
+#   helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
+#     --namespace monitoring --create-namespace --version 96.7.0 \
+#     -f monitoring/kube-prometheus-stack-values.yaml --wait --timeout 12m
+#
+# This file must never contain passwords or tokens. Grafana admin credentials and
+# the complete Alertmanager configuration are supplied through Kubernetes Secrets.
+fullnameOverride: kube-prometheus-stack
+
+crds:
+  enabled: true
+
+# Lab 3 defines its own alerting rules in monitoring/prometheus-rules.yaml.
+# The chart's generic rules are disabled so the demo has no unrelated default
+# alerts (Watchdog, control-plane scrape targets, ...) firing on a local
+# minikube cluster. All four Lab 3 rules are therefore unambiguously ours.
+defaultRules:
+  create: false
+
+prometheusOperator:
+  enabled: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 100Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+
+prometheus:
+  enabled: true
+  prometheusSpec:
+    retention: 2d
+    retentionSize: 2GB
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    # The release label (release: kube-prometheus-stack) must be present on our
+    # ServiceMonitor and PrometheusRule objects for Prometheus to select them.
+    serviceMonitorSelectorNilUsesHelmValues: true
+    ruleSelectorNilUsesHelmValues: true
+    podMonitorSelectorNilUsesHelmValues: true
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1280Mi
+
+alertmanager:
+  enabled: true
+  alertmanagerSpec:
+    replicas: 1
+    retention: 48h
+    # Created by scripts/configure-alerting.ps1 from the template in
+    # monitoring/alertmanager/. The Secret contains the only copy of the
+    # Slack webhook and SMTP credentials used by Alertmanager.
+    # configSecret points to a plain Kubernetes Secret (key: alertmanager.yaml).
+    # Do not confuse this with alertmanagerConfiguration, which in operator
+    # v0.95 references a namespaced AlertmanagerConfig custom resource.
+    configSecret: lab3-alertmanager-config
+    resources:
+      requests:
+        cpu: 30m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 160Mi
+
+grafana:
+  enabled: true
+  defaultDashboardsEnabled: false
+  admin:
+    existingSecret: lab3-grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  resources:
+    requests:
+      cpu: 100m
+      memory: 192Mi
+    limits:
+      cpu: 400m
+      memory: 512Mi
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: monitoring
+
+# kube-state-metrics and Node Exporter are required by Lab 3 câu 1 and are
+# enabled explicitly so the intent is visible in the reviewed values file.
+kube-state-metrics:
+  enabled: true
+  resources:
+    requests:
+      cpu: 30m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+prometheus-node-exporter:
+  enabled: true
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi
+    limits:
+      cpu: 150m
+      memory: 96Mi

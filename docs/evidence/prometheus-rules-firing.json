@@ -1,0 +1,119 @@
+﻿{
+    "status":  "success",
+    "data":  {
+                 "groups":  [
+                                {
+                                    "name":  "nt548-lab3-app.rules",
+                                    "file":  "/etc/prometheus/rules/prometheus-kube-prometheus-stack-prometheus-rulefiles-0/monitoring-lab3-alert-rules-b14261f8-4329-4f59-833c-a10b366f307a.yaml",
+                                    "rules":  [
+                                                  {
+                                                      "state":  "inactive",
+                                                      "name":  "NT548Lab3AppDown",
+                                                      "query":  "max by (job) (up{namespace=\"lab3-app\"}) == 0",
+                                                      "duration":  60,
+                                                      "keepFiringFor":  0,
+                                                      "labels":  {
+                                                                     "severity":  "critical",
+                                                                     "team":  "nt548-lab3"
+                                                                 },
+                                                      "annotations":  {
+                                                                          "description":  "Táº¥t cáº£ target Prometheus cá»§a service {{ $labels.job }} trong namespace lab3-app Äá»u DOWN trong hÆ¡n 1 phÃºt.",
+                                                                          "summary":  "á»¨ng dá»¥ng {{ $labels.job }} Äang down"
+                                                                      },
+                                                      "alerts":  [
+
+                                                                 ],
+                                                      "health":  "ok",
+                                                      "evaluationTime":  0.000455949,
+                                                      "lastEvaluation":  "2026-12-18T10:35:52.914261441Z",
+                                                      "type":  "alerting"
+                                                  },
+                                                  {
+                                                      "state":  "firing",
+                                                      "name":  "NT548Lab3AppHighErrorRate",
+                                                      "query":  "sum by (job) (rate(http_requests_total{namespace=\"lab3-app\",status=~\"5..\"}[2m])) / clamp_min(sum by (job) (rate(http_requests_total{namespace=\"lab3-app\"}[2m])), 0.000000001) \u003e 0.05",
+                                                      "duration":  60,
+                                                      "keepFiringFor":  0,
+                                                      "labels":  {
+                                                                     "severity":  "warning",
+                                                                     "team":  "nt548-lab3"
+                                                                 },
+                                                      "annotations":  {
+                                                                          "description":  "Service {{ $labels.job }} cÃ³ tá»· lá» response 5xx lÃ  {{ $value | humanizePercentage }} trong 2 phÃºt gáº§n nháº¥t (ngÆ°á»¡ng 5%).",
+                                                                          "summary":  "á»¨ng dá»¥ng {{ $labels.job }} cÃ³ tá»· lá» lá»i 5xx \u003e 5%"
+                                                                      },
+                                                      "alerts":  [
+                                                                     {
+                                                                         "labels":  {
+                                                                                        "alertname":  "NT548Lab3AppHighErrorRate",
+                                                                                        "job":  "api-gateway",
+                                                                                        "severity":  "warning",
+                                                                                        "team":  "nt548-lab3"
+                                                                                    },
+                                                                         "annotations":  {
+                                                                                             "description":  "Service api-gateway cÃ³ tá»· lá» response 5xx lÃ  96.31% trong 2 phÃºt gáº§n nháº¥t (ngÆ°á»¡ng 5%).",
+                                                                                             "summary":  "á»¨ng dá»¥ng api-gateway cÃ³ tá»· lá» lá»i 5xx \u003e 5%"
+                                                                                         },
+                                                                         "state":  "firing",
+                                                                         "activeAt":  "2026-12-18T10:30:12.726754589Z",
+                                                                         "value":  "9.631353375937531e-01"
+                                                                     }
+                                                                 ],
+                                                      "health":  "ok",
+                                                      "evaluationTime":  0.003509421,
+                                                      "lastEvaluation":  "2026-12-18T10:35:52.914729477Z",
+                                                      "type":  "alerting"
+                                                  },
+                                                  {
+                                                      "state":  "inactive",
+                                                      "name":  "NT548Lab3AppHighLatency",
+                                                      "query":  "histogram_quantile(0.95, sum by (le, job) (rate(http_request_duration_seconds_bucket{namespace=\"lab3-app\"}[3m]))) \u003e 1",
+                                                      "duration":  120,
+                                                      "keepFiringFor":  0,
+                                                      "labels":  {
+                                                                     "severity":  "warning",
+                                                                     "team":  "nt548-lab3"
+                                                                 },
+                                                      "annotations":  {
+                                                                          "description":  "p95 HTTP latency cá»§a {{ $labels.job }} lÃ  {{ $value | humanizeDuration }} trong 3 phÃºt gáº§n nháº¥t (ngÆ°á»¡ng 1s).",
+                                                                          "summary":  "á»¨ng dá»¥ng {{ $labels.job }} cÃ³ p95 latency \u003e 1 giÃ¢y"
+                                                                      },
+                                                      "alerts":  [
+
+                                                                 ],
+                                                      "health":  "ok",
+                                                      "evaluationTime":  0.002355071,
+                                                      "lastEvaluation":  "2026-12-18T10:35:52.918256893Z",
+                                                      "type":  "alerting"
+                                                  },
+                                                  {
+                                                      "state":  "inactive",
+                                                      "name":  "NT548Lab3NodeCPUHigh",
+                                                      "query":  "(100 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100) \u003e 80",
+                                                      "duration":  120,
+                                                      "keepFiringFor":  0,
+                                                      "labels":  {
+                                                                     "severity":  "warning",
+                                                                     "team":  "nt548-lab3"
+                                                                 },
+                                                      "annotations":  {
+                                                                          "description":  "Má»©c sá»­ dá»¥ng CPU cá»§a node {{ $labels.instance }} lÃ  {{ $value | printf \"%.1f\" }}% trong 5 phÃºt gáº§n nháº¥t (ngÆ°á»¡ng 80%).",
+                                                                          "summary":  "Node {{ $labels.instance }} cÃ³ CPU sá»­ dá»¥ng \u003e 80%"
+                                                                      },
+                                                      "alerts":  [
+
+                                                                 ],
+                                                      "health":  "ok",
+                                                      "evaluationTime":  0.001121303,
+                                                      "lastEvaluation":  "2026-12-18T10:35:52.920631599Z",
+                                                      "type":  "alerting"
+                                                  }
+                                              ],
+                                    "interval":  15,
+                                    "limit":  0,
+                                    "evaluationTime":  0.007550555,
+                                    "lastEvaluation":  "2026-12-18T10:35:52.914215496Z"
+                                }
+                            ]
+             }
+}

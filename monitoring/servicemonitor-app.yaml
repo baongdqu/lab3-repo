@@ -1,0 +1,24 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: lab3-app-monitor
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+    app.kubernetes.io/part-of: nt548-lab3
+spec:
+  # This label must match Prometheus's serviceMonitorSelector. The kube-prometheus-stack
+  # defaults to selecting ServiceMonitors labelled release=<helm release name>.
+  jobLabel: app.kubernetes.io/name
+  selector:
+    matchLabels:
+      monitoring.lab3/scrape: "true"
+  namespaceSelector:
+    matchNames:
+      - lab3-app
+  endpoints:
+    - port: http-metrics
+      path: /metrics
+      scheme: http
+      interval: 15s
+      scrapeTimeout: 10s

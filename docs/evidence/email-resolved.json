@@ -1,0 +1,10 @@
+{
+  "headers": {
+    "Date": "Fri, 18 Dec 2026 10:38:09 +0000",
+    "From": "baongdqu@gmail.com",
+    "To": "baongdqu@gmail.com",
+    "Subject": "[RESOLVED] NT548Lab3AppHighErrorRate (warning)",
+    "Message-ID": "<1797590289460612225.18082351052701557986@alertmanager-kube-prometheus-stack-alertmanager-0>"
+  },
+  "body_text": "[RESOLVED] NT548Lab3AppHighErrorRate (api-gateway monitoring/kube-prometheus-stack-prometheus warning nt548-lab3)\n1 alert for\nalertname=NT548Lab3AppHighErrorRate\nView in Alertmanager\n[1] Resolved\nLabels\nalertname = NT548Lab3AppHighErrorRate\njob = api-gateway\nprometheus = monitoring/kube-prometheus-stack-prometheus\nseverity = warning\nteam = nt548-lab3\nAnnotations\ndescription = Service api-gateway có tỷ lệ response 5xx là 73.68% trong 2 phút gần nhất (ngưỡng 5%).\nsummary = Ứng dụng api-gateway có tỷ lệ lỗi 5xx > 5%\nSource\nSent by Alertmanager"
+}

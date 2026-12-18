@@ -1,0 +1,8 @@
+# NT548 Lab 03 — cert-manager Helm values.
+# Install:
+#   helm upgrade --install cert-manager jetstack/cert-manager \
+#     --namespace cert-manager --create-namespace --version v1.22.0 \
+#     -f platform/cert-manager-values.yaml --wait
+crds:
+  enabled: true
+  keep: true

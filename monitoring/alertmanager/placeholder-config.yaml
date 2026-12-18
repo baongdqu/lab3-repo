@@ -1,0 +1,19 @@
+# Safe placeholder used only while Helm installs kube-prometheus-stack.
+# Run scripts/configure-alerting.ps1 to replace it with the real Slack/SMTP
+# configuration stored in the Kubernetes Secret (never committed).
+global:
+  resolve_timeout: 5m
+route:
+  receiver: "null"
+  group_by: ['alertname', 'namespace', 'service']
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+  routes:
+    - matchers:
+        - alertname =~ "NT548Lab3.*"
+      receiver: "null"
+      continue: false
+inhibit_rules: []
+receivers:
+  - name: "null"
