@@ -12,7 +12,7 @@ global:
 route:
   # Default sink: only Lab 3's own alerts are delivered to Slack and Email.
   receiver: "null"
-  group_by: ['alertname', 'namespace', 'service']
+  group_by: ['alertname', 'namespace', 'job']
   group_wait: 10s
   group_interval: 1m
   repeat_interval: 4h
@@ -27,7 +27,7 @@ inhibit_rules:
       - severity = "critical"
     target_matchers:
       - severity = "warning"
-    equal: ['alertname', 'namespace', 'service']
+    equal: ['alertname', 'namespace', 'job']
 
 receivers:
   - name: "null"
@@ -40,8 +40,8 @@ receivers:
           {{ range .Alerts -}}
           *Alert:* {{ .Labels.alertname }}
           *Severity:* {{ .Labels.severity }}
-          *Namespace:* {{ .Labels.namespace }}
-          *Summary:* {{ .Annotations.summary }}
+          {{ with .Labels.namespace }}*Namespace:* {{ . }}
+          {{ end -}}*Summary:* {{ .Annotations.summary }}
           *Description:* {{ .Annotations.description }}
           *Started:* {{ .StartsAt }}
           {{ end }}

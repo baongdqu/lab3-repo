@@ -5,7 +5,7 @@
 - **Môn học:** Công nghệ DevOps và ứng dụng (`NT548.R11`)
 - **Giảng viên hướng dẫn:** ThS. Lê Anh Tuấn
 - **Nhóm:** Nhóm 1
-- **Trạng thái:** ✅ Đã triển khai, kiểm chứng end-to-end và thu thập minh chứng (18/12/2026)
+- **Trạng thái:** ✅ Đã triển khai, rà soát – vá lỗi, kiểm chứng end-to-end và cập nhật minh chứng (19/12/2026)
 
 ## Thành viên thực hiện
 
@@ -24,13 +24,13 @@ Cấu hình giám sát: [`monitoring/`](monitoring/) · Nền tảng: [`platform
 
 | Yêu cầu | Trạng thái | Tóm tắt kết quả |
 | :--- | :---: | :--- |
-| 1. Helm `kube-prometheus-stack` | ✅ | Chart **96.7.0** (app chart **v0.95.2**), release revision 3; Prometheus **v3.17.0**, Alertmanager **v0.35.1**, Grafana **13.4.0**, Prometheus Operator, kube-state-metrics, node-exporter đều Running; values không chứa secret |
+| 1. Helm `kube-prometheus-stack` | ✅ | Chart **96.7.0** (app chart **v0.95.2**), release revision 4; Prometheus **v3.17.0**, Alertmanager **v0.35.1**, Grafana **13.4.0**, Prometheus Operator, kube-state-metrics, node-exporter đều Running; values không chứa secret, externalUrl trỏ hostname HTTPS lab |
 | 2. cert-manager + Cilium Ingress TLS | ✅ | cert-manager **v1.22.0**, `ClusterIssuer/lab3-selfsigned` Ready; 3 Ingress class `cilium`, 3 Certificate Ready, SAN đúng hostname; `curl --cacert` trả HTTP 200 và `ssl_verify_result=0` cho cả 3 host |
 | 3. ServiceMonitor | ✅ | `ServiceMonitor/lab3-app-monitor` được Prometheus chọn nhờ label `release: kube-prometheus-stack`; **4/4 target ứng dụng UP** (api-gateway ×2, catalog-service, orders-service) |
 | 4. PrometheusRule + Alertmanager | ✅ | 4 rule tên riêng `NT548Lab3*`, đủ `expr`, `for`, `severity`, `summary`, `description`. Đã gây lỗi thật: rule chuyển **Firing** → Alertmanager gửi **Slack + Email**; reset → **RESOLVED**, có email resolved. `alertmanager_notifications_failed_total=0` cho cả email/slack |
 | 5. Hai dashboard Grafana tự xây | ✅ | `NT548 Lab 3 - Namespace Overview` (4 panel: CPU, RAM, số Pod, trạng thái Pod theo namespace + biến `$namespace` multi/All) và `NT548 Lab 3 - Application Metrics` (5 panel: request rate, 5xx error %, p95 latency, replica available/desired, request rate theo HTTP status). Nạp qua 2 ConfigMap label `grafana_dashboard=1`; không dùng default dashboard của chart |
 
-Tất cả kiểm tra tự động trong [`docs/evidence/verify-output.txt`](docs/evidence/verify-output.txt): **PASS=13 FAIL=0**. Bộ test gồm **24 passed** (13 unit test ứng dụng + 11 static test manifest/dashboard/template).
+Tất cả kiểm tra tự động trong [`docs/evidence/verify-output.txt`](docs/evidence/verify-output.txt): **PASS=13 FAIL=0**. Bộ test gồm **25 passed** (14 unit test ứng dụng + 11 static test manifest/dashboard/template).
 
 ## 2. Kiến trúc đã triển khai
 
@@ -76,7 +76,7 @@ flowchart LR
 | minikube / Kubernetes | minikube v1.39; profile `lab3-cluster`, Docker driver, 1 node; Kubernetes **v1.37.0**, container runtime `docker` |
 | Cilium | Helm chart/app **1.20.6**, release revision 2, namespace `kube-system`; CNI + Envoy Ingress + kube-proxy replacement |
 | cert-manager | chart/app **v1.22.0**, release revision 1, namespace `cert-manager` |
-| kube-prometheus-stack | chart **96.7.0**, app chart metadata **v0.95.2**, release revision 3, namespace `monitoring` |
+| kube-prometheus-stack | chart **96.7.0**, app chart metadata **v0.95.2**, release revision 4, namespace `monitoring` |
 | Prometheus / Alertmanager / Grafana | Prometheus **v3.17.0-distroless**, Alertmanager **v0.35.1-distroless**, Grafana **13.4.0** |
 | kube-state-metrics / node-exporter / operator | Đều Enabled và Running theo values; Operator chart app v0.95.2 |
 | Python service | Python 3.12.9; FastAPI 0.136.3, Uvicorn 0.48.0, httpx 0.28.1, prometheus-client 0.26.0, pydantic 2.13.4 |
@@ -203,7 +203,7 @@ Remove-Item Env:LAB3_SLACK_WEBHOOK_URL,Env:LAB3_SMTP_PASSWORD -ErrorAction Silen
 ```
 
 - Script render [`monitoring/alertmanager/alertmanager.yaml.template`](monitoring/alertmanager/alertmanager.yaml.template), escape YAML single quote, ghi file tạm, `kubectl -n monitoring create secret ... --dry-run=client -o yaml | kubectl apply -f -`, xoá file tạm trong `finally`, rồi `rollout restart statefulset/alertmanager` và chờ sẵn sàng. Nó không in secret.
-- Config hiện tại: global SMTP `smtp.gmail.com:587`, `smtp_require_tls: true`; route mặc định `receiver: "null"`; chỉ cảnh báo có `alertname =~ "NT548Lab3.*"` mới được gửi tới receiver `lab3-slack-email`. Receiver này đồng thời có `slack_configs` (Incoming Webhook) và `email_configs`; cả hai bật `send_resolved: true`. `group_by: [alertname, namespace, service]`, `group_wait: 10s`, `group_interval: 1m`, `repeat_interval: 4h`.
+- Config hiện tại: global SMTP `smtp.gmail.com:587`, `smtp_require_tls: true`; route mặc định `receiver: "null"`; chỉ cảnh báo có `alertname =~ "NT548Lab3.*"` mới được gửi tới receiver `lab3-slack-email`. Receiver này đồng thời có `slack_configs` (Incoming Webhook) và `email_configs`; cả hai bật `send_resolved: true`. `group_by: [alertname, namespace, job]` (khớp label thực tế của rule ứng dụng; rule node không có các label này nên chỉ gom theo alertname), `group_wait: 10s`, `group_interval: 1m`, `repeat_interval: 4h`. Template Slack chỉ in dòng `Namespace` khi label tồn tại. `prometheusSpec.externalUrl` và `alertmanagerSpec.externalUrl` trỏ về hostname HTTPS chuẩn để link trong email không còn là DNS nội bộ cluster; khi truy cập qua tunnel port khác 443 cần override URL theo port đó hoặc dùng reverse proxy 443.
 - Email/Slack thật đã được gửi và kiểm chứng trong buổi lab; xem mục 7. Repo không lưu webhook hay mật khẩu ứng dụng.
 
 ## 6. Truy cập và kiểm chứng thủ công
@@ -281,12 +281,19 @@ kubectl -n monitoring get secret lab3-alertmanager-config -o jsonpath="{.data['a
 
 Rule chính: `NT548Lab3AppHighErrorRate`
 ```promql
-sum by (job) (rate(http_requests_total{namespace="lab3-app",status=~"5.."}[2m]))
+sum by (namespace, job) (
+  rate(http_requests_total{namespace="lab3-app",status=~"5..",route!~"/health|/ready"}[2m])
+)
 /
-clamp_min(sum by (job) (rate(http_requests_total{namespace="lab3-app"}[2m])), 1e-9)
+clamp_min(
+  sum by (namespace, job) (
+    rate(http_requests_total{namespace="lab3-app",route!~"/health|/ready"}[2m])
+  ),
+  1e-9
+)
 > 0.05
 ```
-`for: 1m`, severity `warning`, annotations `summary`/`description` bằng tiếng Việt; label `team: nt548-lab3`. 3 rule còn lại: `NT548Lab3AppDown` (`up{namespace="lab3-app"} == 0`, for 1m, critical), `NT548Lab3AppHighLatency` (p95 > 1s trong 3m, for 2m, warning, trên histogram), `NT548Lab3NodeCPUHigh` (>80%, for 2m, warning). Prometheus scrape/evaluation 15s.
+`for: 1m`, severity `warning`, annotations `summary`/`description` bằng tiếng Việt; label `team: nt548-lab3`. 3 rule còn lại: `NT548Lab3AppDown` (`kube_deployment_status_replicas_available{namespace="lab3-app"} == 0`, for 1m, critical — phát hiện Deployment mất toàn bộ replica kể cả khi series `up` biến mất), `NT548Lab3AppHighLatency` (p95 > 1s trong 3m, for 2m, warning, trên histogram), `NT548Lab3NodeCPUHigh` (>80%, for 2m, warning). Prometheus scrape/evaluation 15s.
 
 Quy trình đã chạy:
 
@@ -305,8 +312,8 @@ Quy trình đã chạy:
      ForEach-Object { $_.labels.alertname + ' ' + $_.status.state }
    ```
    Alertmanager `/metrics` khi firing: `notifications_total{integration="slack"} 3`, `notifications_total{integration="email"} 3`; toàn bộ `notifications_failed_total{integration="slack"}` và `...email` = **0**.
-5. Chứng kiến thông báo thật: email `[FIRING] NT548Lab3AppHighErrorRate (warning)` gửi từ `baongdqu@gmail.com` tới hộp thư cùng địa chỉ lúc 10:31:29 UTC ngày 18/12/2026; nội dung HTML do Alertmanager render có label `job=api-gateway`, `severity=warning`, annotation mô tả tỷ lệ 5xx thực tế. Ảnh: [`email-firing.png`](docs/evidence/email-firing.png), raw `.eml` được giữ trong evidence. Slack nhận thông báo tương ứng cùng thời điểm (Incoming Webhook không cung cấp API đọc lại tin nhắn nên minh chứng Slack là phản hồi HTTP 200 `ok` khi kiểm tra webhook + counter Alertmanager không lỗi; không thể chụp lại nội dung channel bằng API webhook).
-6. Phục hồi: `kubectl -n lab3-app set env deployment/api-gateway FAIL_RATE=0`; chờ rollout; rule trở lại `inactive`, Alertmanager active alerts rỗng. Alertmanager gửi `[RESOLVED] NT548Lab3AppHighErrorRate (warning)` lúc 10:38:09 UTC (cùng ngày) tới email; ảnh [`email-resolved.png`](docs/evidence/email-resolved.png). Metric sau khi resolved: `notifications_total{integration="email"} 4`, `...slack 4`, failures 0. Đã kiểm tra cuối cùng app trở lại khỏe: `GET /api/products` = 200, 4/4 app target UP, mọi rule inactive.
+5. Chứng kiến thông báo thật: email `[FIRING] NT548Lab3AppHighErrorRate (warning)` gửi từ `baongdqu@gmail.com` tới hộp thư cùng địa chỉ lúc 17:11:35 UTC ngày 18/12/2026 (00:11:35 ngày 19/12 giờ Việt Nam); nội dung HTML do Alertmanager render có đủ label `job=api-gateway`, `namespace=lab3-app`, `severity=warning`, `team=nt548-lab3`, annotation mô tả tỷ lệ 5xx **100%** (khớp dashboard), các link dùng `https://alertmanager.lab3.test` / `https://prometheus.lab3.test`. Ảnh: [`email-firing.png`](docs/evidence/email-firing.png), raw `.eml` được giữ trong evidence. Slack nhận thông báo tương ứng cùng thời điểm (Incoming Webhook không cung cấp API đọc lại tin nhắn nên minh chứng Slack là phản hồi HTTP 200 `ok` khi kiểm tra webhook + counter Alertmanager không lỗi; không thể chụp lại nội dung channel bằng API webhook).
+6. Phục hồi: `kubectl -n lab3-app set env deployment/api-gateway FAIL_RATE=0`; chờ rollout; rule trở lại `inactive`, Alertmanager active alerts rỗng. Alertmanager gửi `[RESOLVED] NT548Lab3AppHighErrorRate (warning)` lúc 17:18:14 UTC (00:18:14 ngày 19/12 giờ Việt Nam) tới email; ảnh [`email-resolved.png`](docs/evidence/email-resolved.png). Với tiến trình Alertmanager hiện tại sau lần nạp cấu hình cuối, metric lúc Firing là `notifications_total{integration="email"} 1`, `...slack 1`, sau resolved tăng lên 2 mỗi integration, toàn bộ failures = 0. Đã kiểm tra cuối cùng app trở lại khỏe: `GET /api/products` = 200, 4/4 app target UP, mọi rule inactive. Ngoài ra đã thử scale `catalog-service` về 0: `NT548Lab3AppDown` chuyển `pending` → `firing` với label `deployment=catalog-service`, `namespace=lab3-app`, value=0; scale lại 1 thì rule inactive.
 7. Trước khi kết thúc, chạy lại tải lành mạnh 6 rps × 180 giây (1.080 request, 864 HTTP 200 + 216 HTTP 201) để chụp dashboard trạng thái bình thường; `FAIL_RATE=0`, `SLOW_MS=0`, mọi deployment available.
 
 **Ghi chú về `FAIL_RATE`:** đây là cơ chế fault-injection có chủ đích trong ứng dụng mẫu (env mặc định 0), chỉ phục vụ kiểm thử cảnh báo. Không phải lỗi phát sinh ngoài ý muốn; probe tách biệt để Kubernetes không restart Pod và metric `up` vẫn 1 trong khi rule error-rate phát hiện lỗi nghiệp vụ. `SLOW_MS` tương tự dùng cho kịch bản latency nếu muốn diễn tập rule p95.
@@ -323,17 +330,17 @@ Toàn bộ nằm trong [`docs/evidence/`](docs/evidence/); ảnh PNG đã đư�
 | 4 | [`prometheus-alerts-firing.png`](docs/evidence/prometheus-alerts-firing.png) (rule Firing), [`alertmanager-firing.png`](docs/evidence/alertmanager-firing.png) (receiver `lab3-slack-email`, active alert), [`grafana-app-metrics-firing.png`](docs/evidence/grafana-app-metrics-firing.png) (5xx 100%, HTTP 500), [`email-firing.png`](docs/evidence/email-firing.png), [`email-resolved.png`](docs/evidence/email-resolved.png), [`alertmanager-delivery-metrics.txt`](docs/evidence/alertmanager-delivery-metrics.txt), [`alertmanager-delivery-metrics-resolved.txt`](docs/evidence/alertmanager-delivery-metrics-resolved.txt), raw `.eml`/`.json`/`.html` | Firing → Alertmanager → Slack/Email, zero failures; resolved gửi tiếp; rule definition [`monitoring/prometheus-rules.yaml`](monitoring/prometheus-rules.yaml); raw API [`prometheus-rules-firing.json`](docs/evidence/prometheus-rules-firing.json), [`alertmanager-alerts-firing.json`](docs/evidence/alertmanager-alerts-firing.json) |
 | 5 | [`grafana-namespace-overview.png`](docs/evidence/grafana-namespace-overview.png), [`grafana-app-metrics-normal.png`](docs/evidence/grafana-app-metrics-normal.png) | 4 panel namespace với biến lọc All; 5 panel app với traffic lành mạnh, error 0%, replica available = desired; JSON + ConfigMap trong [`monitoring/dashboards/`](monitoring/dashboards/) và [`monitoring/dashboards-configmaps.yaml`](monitoring/dashboards-configmaps.yaml) |
 
-Lưu ý bằng chứng Slack: do Incoming Webhook chỉ cho gửi (không đọc lại lịch sử), không có ảnh chụp channel được tạo tự động. Bằng chứng khách quan đã lưu là phản hồi HTTP 200 `ok` của Slack webhook khi kiểm tra kết nối, `alertmanager_notifications_total{integration="slack"}` tăng 1→2→3→4 qua các lần firing/resolved và mọi `alertmanager_notifications_failed_total{integration="slack",reason=...}` đều 0. Email có thể đọc lại qua IMAP nên có cả ảnh nội dung, header và file `.eml` thực tế. Người dùng có thể mở channel Slack để xem trực tiếp các tin đã gửi.
+Lưu ý bằng chứng Slack: do Incoming Webhook chỉ cho gửi (không đọc lại lịch sử), không có ảnh chụp channel được tạo tự động. Bằng chứng khách quan đã lưu là phản hồi HTTP 200 `ok` của Slack webhook khi kiểm tra kết nối, `alertmanager_notifications_total{integration="slack"}` tăng từ 1 lúc Firing lên 2 sau resolved (tiến trình Alertmanager hiện tại) và toàn bộ `alertmanager_notifications_failed_total{integration="slack",reason=...}` đều 0. Email có thể đọc lại qua IMAP nên có cả ảnh nội dung, header và file `.eml` thực tế. Người dùng có thể mở channel Slack để xem trực tiếp các tin đã gửi.
 
 ## 9. Kiểm thử tự động và bảo mật
 
 ```powershell
 python -m pytest apps/services tests -q
-# 24 passed, 1 warning (StarletteDeprecationWarning từ dependency upstream)
+# 25 passed, 1 warning (StarletteDeprecationWarning từ dependency upstream)
 ```
 
-- **13 unit tests:** catalog trả sản phẩm/lọc, orders validate product & tạo đơn, gateway proxy & trạng thái, metrics route/status, failure injection, `/health` `/ready` độc lập khỏi `FAIL_RATE`.
-- **11 static tests:** values an toàn, đúng selector `release`, đủ 3 Ingress khác hostname + cert-manager annotation, Cilium bật Ingress/kube-proxy replacement, 4 alert rule tên duy nhất đủ trường, dashboard JSON có panel/không dùng default + ConfigMap khớp nội dung, template Alertmanager chỉ route rule lab tới receiver có cả slack_configs & email_configs, script không hardcode secret.
+- **14 unit tests:** catalog trả sản phẩm/lọc, orders validate product & tạo đơn, gateway proxy & trạng thái, metrics route/status, failure injection, `/health` `/ready` độc lập khỏi `FAIL_RATE`; unhandled exception trả 500 `INTERNAL_ERROR` và vẫn được ghi `http_requests_total{status="500"}` kèm histogram.
+- **11 static tests:** values an toàn, đúng selector `release`, externalUrl HTTPS, đủ 3 Ingress khác hostname + cert-manager annotation, Cilium bật Ingress/kube-proxy replacement, 4 alert rule tên duy nhất đủ trường, AppDown dùng replicas_available + rule error/latency loại probe `/health|/ready`, template Alertmanager group_by/equal theo namespace/job và chỉ in Namespace khi có, dashboard JSON có panel/không dùng default + ConfigMap khớp nội dung, script không hardcode secret.
 - **Quét bí mật:** đã kiểm tra toàn bộ file repo không chứa Slack webhook token hay SMTP app-password thật; `.gitignore` chặn `.env`, `.secrets/`, `*.rendered.yaml`, `*.log`, `.venv`. Secret thật chỉ tạo bằng `kubectl` từ biến môi trường/Read-Host; không có trong lịch sử commit. Các file evidence `.eml/.json` chỉ là nội dung alert (không chứa credential); certificate trong `docs/evidence/certs` là **public cert**, không có `tls.key`.
 
 ## 10. Khắc phục sự cố / giới hạn đã biết
@@ -346,6 +353,9 @@ python -m pytest apps/services tests -q
 - **Dashboard namespace dùng tên label cũ `container`:** cAdvisor trên Kubernetes 1.37 không phát label `container` cho các series này; query đã bỏ lọc `container!=""` và dùng `namespace=~"$namespace"`; các series CPU/RAM/pod/phase đã trả dữ liệu thực tế. Khi nâng cấp cluster cần rà lại tên label.
 - **Không xoá kube-proxy DaemonSet mặc định của minikube:** Cilium vẫn chạy kubeProxyReplacement true và Envoy phục vụ Ingress; giữ kube-proxy để tránh ảnh hưởng hệ thống minikube. Đây là lựa chọn phạm vi lab, không ảnh hưởng yêu cầu.
 - **Slack không có ảnh read-back:** xem mục 8; nếu cần screenshot channel, mở Slack sau khi chạy lại kịch bản demo ở mục 7 và chụp tin nhắn.
+- **Bảo mật phạm vi lab:** Prometheus/Alertmanager/Grafana đang được publish qua Cilium Ingress không có lớp xác thực phía trước; Kubernetes Secret là base64 thường, chưa bật KMS, chưa có NetworkPolicy/CiliumNetworkPolicy cho `lab3-app`/`monitoring`. Đây là các giới hạn có chủ đích của môi trường học tập local (TLS self-signed theo yêu cầu đề), **không dùng nguyên trạng cho production**. Khi nâng cấp: đặt auth/OIDC hoặc IP allowlist ở Ingress, không expose NodePort ra ngoài, thêm NetworkPolicy, dùng External Secrets/Sealed Secrets/Vault + mã hoá at rest, pin image theo digest và quét lỗ hổng.
+- **Link cảnh báo trong email:** `externalUrl` đã đặt canonical `https://prometheus.lab3.test` / `https://alertmanager.lab3.test`, không còn là DNS nội bộ cluster. Khi chạy local qua tunnel minikube ở cổng ngẫu nhiên, cần map hostname về 127.0.0.1 và dùng đúng cổng (override `externalUrl` theo cổng hoặc đưa về 443 bằng reverse proxy) thì link mới mở được; đây là giới hạn của tên miền lab, không phải lỗi hệ thống.
+- **Credential cá nhân:** mọi webhook Slack/app password Gmail từng được gửi qua chat hoặc kênh không được mã hoá phải được thu hồi và xoay vòng; repo chỉ chứa placeholder và không chứa secret thật.
 
 ## 11. Dọn dẹp
 

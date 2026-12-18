@@ -1,35 +1,32 @@
-﻿{
-    "annotations":  {
-                        "description":  "Service api-gateway cÃ³ tá»· lá» response 5xx lÃ  96.39% trong 2 phÃºt gáº§n nháº¥t (ngÆ°á»¡ng 5%).",
-                        "summary":  "á»¨ng dá»¥ng api-gateway cÃ³ tá»· lá» lá»i 5xx \u003e 5%"
-                    },
-    "endsAt":  "2026-12-18T10:39:12.726Z",
-    "fingerprint":  "55affb98791ab10b",
-    "receivers":  [
-                      {
-                          "name":  "lab3-slack-email"
-                      }
-                  ],
-    "startsAt":  "2026-12-18T10:31:12.726Z",
-    "status":  {
-                   "inhibitedBy":  [
-
-                                   ],
-                   "mutedBy":  [
-
-                               ],
-                   "silencedBy":  [
-
-                                  ],
-                   "state":  "active"
-               },
-    "updatedAt":  "2026-12-18T10:35:19.724Z",
-    "generatorURL":  "http://kube-prometheus-stack-prometheus.monitoring:9090/graph?g0.expr=sum+by+%28job%29+%28rate%28http_requests_total%7Bnamespace%3D%22lab3-app%22%2Cstatus%3D~%225..%22%7D%5B2m%5D%29%29+%2F+clamp_min%28sum+by+%28job%29+%28rate%28http_requests_total%7Bnamespace%3D%22lab3-app%22%7D%5B2m%5D%29%29%2C+0.000000001%29+%3E+0.05\u0026g0.tab=1",
-    "labels":  {
-                   "alertname":  "NT548Lab3AppHighErrorRate",
-                   "job":  "api-gateway",
-                   "prometheus":  "monitoring/kube-prometheus-stack-prometheus",
-                   "severity":  "warning",
-                   "team":  "nt548-lab3"
-               }
-}
+[
+  {
+    "annotations": {
+      "description": "Service api-gateway có tỷ lệ response 5xx là 100% trong 2 phút gần nhất (ngưỡng 5%).",
+      "summary": "Ứng dụng api-gateway có tỷ lệ lỗi 5xx > 5%"
+    },
+    "endsAt": "2026-12-18T17:17:42.726Z",
+    "fingerprint": "5687fef7ee5d4174",
+    "receivers": [
+      {
+        "name": "lab3-slack-email"
+      }
+    ],
+    "startsAt": "2026-12-18T17:11:12.726Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [],
+      "state": "active"
+    },
+    "updatedAt": "2026-12-18T17:13:49.448Z",
+    "generatorURL": "https://prometheus.lab3.test/graph?g0.expr=sum+by+%28namespace%2C+job%29+%28rate%28http_requests_total%7Bnamespace%3D%22lab3-app%22%2Croute%21~%22%2Fhealth%7C%2Fready%22%2Cstatus%3D~%225..%22%7D%5B2m%5D%29%29+%2F+clamp_min%28sum+by+%28namespace%2C+job%29+%28rate%28http_requests_total%7Bnamespace%3D%22lab3-app%22%2Croute%21~%22%2Fhealth%7C%2Fready%22%7D%5B2m%5D%29%29%2C+0.000000001%29+%3E+0.05&g0.tab=1",
+    "labels": {
+      "alertname": "NT548Lab3AppHighErrorRate",
+      "job": "api-gateway",
+      "namespace": "lab3-app",
+      "prometheus": "monitoring/kube-prometheus-stack-prometheus",
+      "severity": "warning",
+      "team": "nt548-lab3"
+    }
+  }
+]

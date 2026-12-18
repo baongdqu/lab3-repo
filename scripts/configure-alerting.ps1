@@ -74,5 +74,7 @@ try {
 $sts = kubectl -n monitoring get statefulset -l app.kubernetes.io/name=alertmanager -o jsonpath="{.items[0].metadata.name}" 2>$null
 if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($sts)) {
     kubectl -n monitoring rollout restart "statefulset/$sts" | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw "kubectl rollout restart failed for statefulset/$sts" }
     kubectl -n monitoring rollout status "statefulset/$sts" --timeout=180s | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw "Alertmanager did not become ready after reloading the configuration" }
 }

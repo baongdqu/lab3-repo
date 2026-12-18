@@ -12,19 +12,32 @@ spec:
       interval: 15s
       rules:
         - alert: NT548Lab3AppDown
-          expr: max by (job) (up{namespace="lab3-app"}) == 0
+          # Dùng trạng thái Deployment (kube-state-metrics) thay vì chỉ dựa vào up == 0:
+          # khi Deployment bị scale về 0 hoặc toàn bộ target biến mất, chuỗi up
+          # không còn để so sánh == 0; replicas_available == 0 vẫn hiện diện.
+          expr: |
+            max by (namespace, deployment) (
+              kube_deployment_status_replicas_available{namespace="lab3-app"} == 0
+            )
           for: 1m
           labels:
             severity: critical
             team: nt548-lab3
           annotations:
-            summary: "Ứng dụng {{ $labels.job }} đang down"
-            description: "Tất cả target Prometheus của service {{ $labels.job }} trong namespace lab3-app đều DOWN trong hơn 1 phút."
+            summary: "Deployment {{ $labels.deployment }} trong namespace {{ $labels.namespace }} không còn replica khả dụng"
+            description: "Deployment {{ $labels.deployment }} của ứng dụng Lab 3 có 0 replica available (hoặc target scrape bị mất hoàn toàn) trong hơn 1 phút."
         - alert: NT548Lab3AppHighErrorRate
           expr: |
-            sum by (job) (rate(http_requests_total{namespace="lab3-app",status=~"5.."}[2m]))
+            sum by (namespace, job) (
+              rate(http_requests_total{namespace="lab3-app",status=~"5..",route!~"/health|/ready"}[2m])
+            )
             /
-            clamp_min(sum by (job) (rate(http_requests_total{namespace="lab3-app"}[2m])), 1e-9)
+            clamp_min(
+              sum by (namespace, job) (
+                rate(http_requests_total{namespace="lab3-app",route!~"/health|/ready"}[2m])
+              ),
+              1e-9
+            )
             > 0.05
           for: 1m
           labels:
@@ -36,7 +49,9 @@ spec:
         - alert: NT548Lab3AppHighLatency
           expr: |
             histogram_quantile(0.95,
-              sum by (le, job) (rate(http_request_duration_seconds_bucket{namespace="lab3-app"}[3m]))
+              sum by (le, namespace, job) (
+                rate(http_request_duration_seconds_bucket{namespace="lab3-app",route!~"/health|/ready"}[3m])
+              )
             ) > 1
           for: 2m
           labels:

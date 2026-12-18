@@ -93,3 +93,31 @@ def test_gateway_returns_502_when_upstream_unreachable() -> None:
         response = client.get("/api/products")
         assert response.status_code == 502
         assert response.json()["detail"] == "Upstream service unavailable"
+
+
+def test_middleware_counts_unhandled_exceptions_as_500() -> None:
+    from fastapi import FastAPI
+    from lab3common.metrics import instrument_app
+
+    crash_app = FastAPI()
+    crash_metrics = instrument_app(crash_app, service_name="crash-test", version="test")
+
+    @crash_app.get("/metrics")
+    async def crash_metrics_endpoint():
+        return crash_metrics.render()
+
+    @crash_app.get("/boom")
+    async def boom():
+        raise RuntimeError("unexpected failure")
+
+    with TestClient(crash_app, raise_server_exceptions=False) as client:
+        response = client.get("/boom", headers={"x-request-id": "req-crash"})
+        assert response.status_code == 500
+        assert response.json()["error"]["code"] == "INTERNAL_ERROR"
+        assert response.headers["X-Request-Id"] == "req-crash"
+        metrics = client.get("/metrics").text
+        assert (
+            'http_requests_total{method="GET",route="/boom",status="500"} 1.0'
+            in metrics
+        )
+        assert "http_request_duration_seconds_count{" in metrics

@@ -1,18 +1,18 @@
 Return-Path: <baongdqu@gmail.com>
 Received: from localhost ([171.247.178.127])
-        by smtp.gmail.com with UTF8SMTPSA id 5a478bee46e88-38a5a05ec8dsm20505449eec.21.2026.12.18.02.38.11
+        by smtp.gmail.com with UTF8SMTPSA id d9443c01a7336-2f509207c24sm100567075ad.0.2026.12.18.09.18.16
         for <baongdqu@gmail.com>
         (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
-        Fri, 18 Dec 2026 02:38:12 -0800 (PST)
-To: baongdqu@gmail.com
+        Fri, 18 Dec 2026 09:18:17 -0800 (PST)
 From: baongdqu@gmail.com
 Subject: [RESOLVED] NT548Lab3AppHighErrorRate (warning)
-Message-Id: <1797590289460612225.18082351052701557986@alertmanager-kube-prometheus-stack-alertmanager-0>
-Date: Fri, 18 Dec 2026 10:38:09 +0000
-Content-Type: multipart/alternative;  boundary=f37ccaaf7c65e5c5ca22465cce31fa63306ae65c904e0bf13ee5fcfa6549
+To: baongdqu@gmail.com
+Message-Id: <1797614294713049349.2029011368551669794@alertmanager-kube-prometheus-stack-alertmanager-0>
+Date: Fri, 18 Dec 2026 17:18:14 +0000
+Content-Type: multipart/alternative;  boundary=7faf06f2695bfebbde55e3f9dd3dd2b92116b1cf6f11bb17600bf25ec157
 MIME-Version: 1.0
 
---f37ccaaf7c65e5c5ca22465cce31fa63306ae65c904e0bf13ee5fcfa6549
+--7faf06f2695bfebbde55e3f9dd3dd2b92116b1cf6f11bb17600bf25ec157
 Content-Transfer-Encoding: quoted-printable
 Content-Type: text/html; charset=UTF-8
 
@@ -26,8 +26,8 @@ font-size: 14px;">
 <head>
 <meta name=3D"viewport" content=3D"width=3Ddevice-width">
 <meta http-equiv=3D"Content-Type" content=3D"text/html; charset=3DUTF-8">
-<title>[RESOLVED] NT548Lab3AppHighErrorRate (api-gateway monitoring/kube-pr=
-ometheus-stack-prometheus warning nt548-lab3)</title>
+<title>[RESOLVED] NT548Lab3AppHighErrorRate api-gateway lab3-app (monitorin=
+g/kube-prometheus-stack-prometheus warning nt548-lab3)</title>
 <style>
 @media only screen and (max-width: 640px) {
   body {
@@ -110,6 +110,10 @@ rtical-align: top; font-size: 16px; color: #fff; font-weight: 500; padding:=
               1 alert for=20
                 alertname=3DNT548Lab3AppHighErrorRate=20
              =20
+                job=3Dapi-gateway=20
+             =20
+                namespace=3Dlab3-app=20
+             =20
             </td>
            =20
           </tr>
@@ -126,14 +130,13 @@ etica, Arial, sans-serif; box-sizing: border-box; font-size: 14px;">
                   <td class=3D"content-block" style=3D"margin: 0; font-fami=
 ly: 'Helvetica Neue', Helvetica, Arial, sans-serif; box-sizing: border-box;=
  font-size: 14px; vertical-align: top; padding: 0 0 20px;" valign=3D"top">
-                    <a href=3D"http://kube-prometheus-stack-alertmanager.mo=
-nitoring:9093/#/alerts?receiver=3Dlab3-slack-email" class=3D"btn-primary" s=
-tyle=3D"margin: 0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-se=
-rif; box-sizing: border-box; font-size: 14px; text-decoration: none; color:=
- #FFF; background-color: #348eda; border: solid #348eda; border-width: 10px=
- 20px; line-height: 2em; font-weight: bold; text-align: center; cursor: poi=
-nter; display: inline-block; border-radius: 5px; text-transform: capitalize=
-;">View in Alertmanager</a>
+                    <a href=3D"https://alertmanager.lab3.test/#/alerts?rece=
+iver=3Dlab3-slack-email" class=3D"btn-primary" style=3D"margin: 0; font-fam=
+ily: 'Helvetica Neue', Helvetica, Arial, sans-serif; box-sizing: border-box=
+; font-size: 14px; text-decoration: none; color: #FFF; background-color: #3=
+48eda; border: solid #348eda; border-width: 10px 20px; line-height: 2em; fo=
+nt-weight: bold; text-align: center; cursor: pointer; display: inline-block=
+; border-radius: 5px; text-transform: capitalize;">View in Alertmanager</a>
                   </td>
                 </tr>
                =20
@@ -166,35 +169,38 @@ etica, Arial, sans-serif; box-sizing: border-box; font-size: 14px;">
 gin: 0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; box-si=
 zing: border-box; font-size: 14px;">job =3D api-gateway<br style=3D"margin:=
  0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; box-sizing=
-: border-box; font-size: 14px;">prometheus =3D monitoring/kube-prometheus-s=
-tack-prometheus<br style=3D"margin: 0; font-family: 'Helvetica Neue', Helve=
-tica, Arial, sans-serif; box-sizing: border-box; font-size: 14px;">severity=
- =3D warning<br style=3D"margin: 0; font-family: 'Helvetica Neue', Helvetic=
-a, Arial, sans-serif; box-sizing: border-box; font-size: 14px;">team =3D nt=
-548-lab3<br style=3D"margin: 0; font-family: 'Helvetica Neue', Helvetica, A=
-rial, sans-serif; box-sizing: border-box; font-size: 14px;">
+: border-box; font-size: 14px;">namespace =3D lab3-app<br style=3D"margin: =
+0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; box-sizing:=
+ border-box; font-size: 14px;">prometheus =3D monitoring/kube-prometheus-st=
+ack-prometheus<br style=3D"margin: 0; font-family: 'Helvetica Neue', Helvet=
+ica, Arial, sans-serif; box-sizing: border-box; font-size: 14px;">severity =
+=3D warning<br style=3D"margin: 0; font-family: 'Helvetica Neue', Helvetica=
+, Arial, sans-serif; box-sizing: border-box; font-size: 14px;">team =3D nt5=
+48-lab3<br style=3D"margin: 0; font-family: 'Helvetica Neue', Helvetica, Ar=
+ial, sans-serif; box-sizing: border-box; font-size: 14px;">
                     <strong style=3D"margin: 0; font-family: 'Helvetica Neu=
 e', Helvetica, Arial, sans-serif; box-sizing: border-box; font-size: 14px;"=
 >Annotations</strong><br style=3D"margin: 0; font-family: 'Helvetica Neue',=
  Helvetica, Arial, sans-serif; box-sizing: border-box; font-size: 14px;">
                     description =3D Service api-gateway c=C3=B3 t=E1=BB=B7 =
-l=E1=BB=87 response 5xx l=C3=A0 73.68% trong 2 ph=C3=BAt g=E1=BA=A7n nh=E1=
-=BA=A5t (ng=C6=B0=E1=BB=A1ng 5%).<br style=3D"margin: 0; font-family: 'Helv=
-etica Neue', Helvetica, Arial, sans-serif; box-sizing: border-box; font-siz=
-e: 14px;">summary =3D =E1=BB=A8ng d=E1=BB=A5ng api-gateway c=C3=B3 t=E1=BB=
-=B7 l=E1=BB=87 l=E1=BB=97i 5xx &gt; 5%<br style=3D"margin: 0; font-family: =
-'Helvetica Neue', Helvetica, Arial, sans-serif; box-sizing: border-box; fon=
-t-size: 14px;">
-                    <a href=3D"http://kube-prometheus-stack-prometheus.moni=
-toring:9090/graph?g0.expr=3Dsum&#43;by&#43;%28job%29&#43;%28rate%28http_req=
-uests_total%7Bnamespace%3D%22lab3-app%22%2Cstatus%3D~%225..%22%7D%5B2m%5D%2=
-9%29&#43;%2F&#43;clamp_min%28sum&#43;by&#43;%28job%29&#43;%28rate%28http_re=
-quests_total%7Bnamespace%3D%22lab3-app%22%7D%5B2m%5D%29%29%2C&#43;0.0000000=
-01%29&#43;%3E&#43;0.05&amp;g0.tab=3D1" style=3D"margin: 0; font-family: 'He=
-lvetica Neue', Helvetica, Arial, sans-serif; box-sizing: border-box; font-s=
-ize: 14px; color: #348eda; text-decoration: underline;">Source</a><br style=
-=3D"margin: 0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;=
- box-sizing: border-box; font-size: 14px;">
+l=E1=BB=87 response 5xx l=C3=A0 100% trong 2 ph=C3=BAt g=E1=BA=A7n nh=E1=BA=
+=A5t (ng=C6=B0=E1=BB=A1ng 5%).<br style=3D"margin: 0; font-family: 'Helveti=
+ca Neue', Helvetica, Arial, sans-serif; box-sizing: border-box; font-size: =
+14px;">summary =3D =E1=BB=A8ng d=E1=BB=A5ng api-gateway c=C3=B3 t=E1=BB=B7 =
+l=E1=BB=87 l=E1=BB=97i 5xx &gt; 5%<br style=3D"margin: 0; font-family: 'Hel=
+vetica Neue', Helvetica, Arial, sans-serif; box-sizing: border-box; font-si=
+ze: 14px;">
+                    <a href=3D"https://prometheus.lab3.test/graph?g0.expr=
+=3Dsum&#43;by&#43;%28namespace%2C&#43;job%29&#43;%28rate%28http_requests_to=
+tal%7Bnamespace%3D%22lab3-app%22%2Croute%21~%22%2Fhealth%7C%2Fready%22%2Cst=
+atus%3D~%225..%22%7D%5B2m%5D%29%29&#43;%2F&#43;clamp_min%28sum&#43;by&#43;%=
+28namespace%2C&#43;job%29&#43;%28rate%28http_requests_total%7Bnamespace%3D%=
+22lab3-app%22%2Croute%21~%22%2Fhealth%7C%2Fready%22%7D%5B2m%5D%29%29%2C&#43=
+;0.000000001%29&#43;%3E&#43;0.05&amp;g0.tab=3D1" style=3D"margin: 0; font-f=
+amily: 'Helvetica Neue', Helvetica, Arial, sans-serif; box-sizing: border-b=
+ox; font-size: 14px; color: #348eda; text-decoration: underline;">Source</a=
+><br style=3D"margin: 0; font-family: 'Helvetica Neue', Helvetica, Arial, s=
+ans-serif; box-sizing: border-box; font-size: 14px;">
                   </td>
                 </tr>
                =20
@@ -214,11 +220,10 @@ a, Arial, sans-serif; box-sizing: border-box; font-size: 14px;">
               <td class=3D"aligncenter content-block" style=3D"margin: 0; f=
 ont-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; box-sizing: bor=
 der-box; vertical-align: top; padding: 0 0 20px; text-align: center; color:=
- #999; font-size: 12px;" valign=3D"top" align=3D"center"><a href=3D"http://=
-kube-prometheus-stack-alertmanager.monitoring:9093" style=3D"margin: 0; fon=
-t-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; box-sizing: borde=
-r-box; text-decoration: underline; color: #999; font-size: 12px;">Sent by A=
-lertmanager</a></td>
+ #999; font-size: 12px;" valign=3D"top" align=3D"center"><a href=3D"https:/=
+/alertmanager.lab3.test" style=3D"margin: 0; font-family: 'Helvetica Neue',=
+ Helvetica, Arial, sans-serif; box-sizing: border-box; text-decoration: und=
+erline; color: #999; font-size: 12px;">Sent by Alertmanager</a></td>
             </tr>
           </table>
         </div></div>
@@ -233,4 +238,4 @@ lertmanager</a></td>
 </html>
 
 
---f37ccaaf7c65e5c5ca22465cce31fa63306ae65c904e0bf13ee5fcfa6549--
+--7faf06f2695bfebbde55e3f9dd3dd2b92116b1cf6f11bb17600bf25ec157--

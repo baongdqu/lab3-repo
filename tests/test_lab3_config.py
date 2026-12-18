@@ -37,10 +37,12 @@ def test_helm_values_are_safe_and_meet_lab3_contracts() -> None:
     assert values["prometheusOperator"]["enabled"] is True
     assert values["prometheus"]["prometheusSpec"]["serviceMonitorSelectorNilUsesHelmValues"] is True
     assert values["prometheus"]["prometheusSpec"]["ruleSelectorNilUsesHelmValues"] is True
+    assert values["prometheus"]["prometheusSpec"]["externalUrl"] == "https://prometheus.lab3.test"
     assert values["grafana"]["defaultDashboardsEnabled"] is False
     assert values["grafana"]["sidecar"]["dashboards"]["enabled"] is True
     assert values["grafana"]["admin"]["existingSecret"] == "lab3-grafana-admin"
     assert values["alertmanager"]["alertmanagerSpec"]["configSecret"] == "lab3-alertmanager-config"
+    assert values["alertmanager"]["alertmanagerSpec"]["externalUrl"] == "https://alertmanager.lab3.test"
     assert "password" not in values["grafana"]["admin"]
     assert "adminPassword" not in values["grafana"]
     # The rendered values must not contain a real webhook URL or credential key.
@@ -113,6 +115,25 @@ def test_prometheus_rule_contract_and_unique_names() -> None:
     # At least one app-level rule and one node-level rule exist.
     assert any("http_requests_total" in rule["expr"] for rule in rules)
     assert any("node_cpu_seconds_total" in rule["expr"] for rule in rules)
+
+    by_name = {rule["alert"]: rule for rule in rules}
+    # Application availability must not rely only on `up == 0`: a Deployment
+    # scaled to zero has no up series at all. kube-state-metrics keeps exposing
+    # replicas_available == 0 with namespace/deployment labels.
+    down_expr = by_name["NT548Lab3AppDown"]["expr"]
+    assert "kube_deployment_status_replicas_available" in down_expr
+    assert 'namespace="lab3-app"' in down_expr
+    assert "by (namespace, deployment)" in down_expr
+    assert "{{ $labels.deployment }}" in by_name["NT548Lab3AppDown"]["annotations"]["summary"]
+    assert "{{ $labels.namespace }}" in by_name["NT548Lab3AppDown"]["annotations"]["summary"]
+    # Probes (/health, /ready) are successful 200s and must not dilute the
+    # error-rate numerator/denominator or the latency histogram.
+    error_expr = by_name["NT548Lab3AppHighErrorRate"]["expr"]
+    assert error_expr.count('route!~"/health|/ready"') == 2
+    assert "by (namespace, job)" in error_expr
+    latency_expr = by_name["NT548Lab3AppHighLatency"]["expr"]
+    assert 'route!~"/health|/ready"' in latency_expr
+    assert "by (le, namespace, job)" in latency_expr
 
 
 def test_three_distinct_tls_ingresses_use_cilium_and_selfsigned_issuer() -> None:
@@ -242,6 +263,7 @@ def test_alertmanager_template_routes_only_lab3_alerts_to_slack_and_email() -> N
         rendered = rendered.replace(placeholder, "placeholder-value")
     config = yaml.safe_load(rendered)
     assert config["route"]["receiver"] == "null"
+    assert config["route"]["group_by"] == ["alertname", "namespace", "job"]
     lab3_route = config["route"]["routes"][0]
     assert "NT548Lab3" in lab3_route["matchers"][0]
     assert lab3_route["receiver"] == "lab3-slack-email"
@@ -249,6 +271,10 @@ def test_alertmanager_template_routes_only_lab3_alerts_to_slack_and_email() -> N
     notify = receivers["lab3-slack-email"]
     assert notify["slack_configs"][0]["send_resolved"] is True
     assert notify["email_configs"][0]["send_resolved"] is True
+    slack_text = notify["slack_configs"][0]["text"]
+    assert "{{ with .Labels.namespace }}" in slack_text
+    assert ".Labels.service" not in slack_text
+    assert config["inhibit_rules"][0]["equal"] == ["alertname", "namespace", "job"]
     assert "hooks.slack.com" not in template
     # Source repo must not have accidentally committed a real webhook or SMTP password.
     assert not re.search(r"https://hooks\.slack\.com/services/[A-Za-z0-9/]+", template)

@@ -1,0 +1,120 @@
+﻿{
+    "status":  "success",
+    "data":  {
+                 "groups":  [
+                                {
+                                    "name":  "nt548-lab3-app.rules",
+                                    "file":  "/etc/prometheus/rules/prometheus-kube-prometheus-stack-prometheus-rulefiles-0/monitoring-lab3-alert-rules-b14261f8-4329-4f59-833c-a10b366f307a.yaml",
+                                    "rules":  [
+                                                  {
+                                                      "state":  "firing",
+                                                      "name":  "NT548Lab3AppDown",
+                                                      "query":  "max by (namespace, deployment) (kube_deployment_status_replicas_available{namespace=\"lab3-app\"} == 0)",
+                                                      "duration":  60,
+                                                      "keepFiringFor":  0,
+                                                      "labels":  {
+                                                                     "severity":  "critical",
+                                                                     "team":  "nt548-lab3"
+                                                                 },
+                                                      "annotations":  {
+                                                                          "description":  "Deployment {{ $labels.deployment }} của ứng dụng Lab 3 có 0 replica available (hoặc target scrape bị mất hoàn toàn) trong hơn 1 phút.",
+                                                                          "summary":  "Deployment {{ $labels.deployment }} trong namespace {{ $labels.namespace }} không còn replica khả dụng"
+                                                                      },
+                                                      "alerts":  [
+                                                                     {
+                                                                         "labels":  {
+                                                                                        "alertname":  "NT548Lab3AppDown",
+                                                                                        "deployment":  "catalog-service",
+                                                                                        "namespace":  "lab3-app",
+                                                                                        "severity":  "critical",
+                                                                                        "team":  "nt548-lab3"
+                                                                                    },
+                                                                         "annotations":  {
+                                                                                             "description":  "Deployment catalog-service của ứng dụng Lab 3 có 0 replica available (hoặc target scrape bị mất hoàn toàn) trong hơn 1 phút.",
+                                                                                             "summary":  "Deployment catalog-service trong namespace lab3-app không còn replica khả dụng"
+                                                                                         },
+                                                                         "state":  "firing",
+                                                                         "activeAt":  "2026-12-18T17:23:27.726754589Z",
+                                                                         "value":  "0e+00"
+                                                                     }
+                                                                 ],
+                                                      "health":  "ok",
+                                                      "evaluationTime":  0.001827251,
+                                                      "lastEvaluation":  "2026-12-18T17:24:41.109884848Z",
+                                                      "type":  "alerting"
+                                                  },
+                                                  {
+                                                      "state":  "inactive",
+                                                      "name":  "NT548Lab3AppHighErrorRate",
+                                                      "query":  "sum by (namespace, job) (rate(http_requests_total{namespace=\"lab3-app\",route!~\"/health|/ready\",status=~\"5..\"}[2m])) / clamp_min(sum by (namespace, job) (rate(http_requests_total{namespace=\"lab3-app\",route!~\"/health|/ready\"}[2m])), 0.000000001) \u003e 0.05",
+                                                      "duration":  60,
+                                                      "keepFiringFor":  0,
+                                                      "labels":  {
+                                                                     "severity":  "warning",
+                                                                     "team":  "nt548-lab3"
+                                                                 },
+                                                      "annotations":  {
+                                                                          "description":  "Service {{ $labels.job }} có tỷ lệ response 5xx là {{ $value | humanizePercentage }} trong 2 phút gần nhất (ngưỡng 5%).",
+                                                                          "summary":  "Ứng dụng {{ $labels.job }} có tỷ lệ lỗi 5xx \u003e 5%"
+                                                                      },
+                                                      "alerts":  [
+
+                                                                 ],
+                                                      "health":  "ok",
+                                                      "evaluationTime":  0.000736105,
+                                                      "lastEvaluation":  "2026-12-18T17:24:41.111729743Z",
+                                                      "type":  "alerting"
+                                                  },
+                                                  {
+                                                      "state":  "inactive",
+                                                      "name":  "NT548Lab3AppHighLatency",
+                                                      "query":  "histogram_quantile(0.95, sum by (le, namespace, job) (rate(http_request_duration_seconds_bucket{namespace=\"lab3-app\",route!~\"/health|/ready\"}[3m]))) \u003e 1",
+                                                      "duration":  120,
+                                                      "keepFiringFor":  0,
+                                                      "labels":  {
+                                                                     "severity":  "warning",
+                                                                     "team":  "nt548-lab3"
+                                                                 },
+                                                      "annotations":  {
+                                                                          "description":  "p95 HTTP latency của {{ $labels.job }} là {{ $value | humanizeDuration }} trong 3 phút gần nhất (ngưỡng 1s).",
+                                                                          "summary":  "Ứng dụng {{ $labels.job }} có p95 latency \u003e 1 giây"
+                                                                      },
+                                                      "alerts":  [
+
+                                                                 ],
+                                                      "health":  "ok",
+                                                      "evaluationTime":  0.000843213,
+                                                      "lastEvaluation":  "2026-12-18T17:24:41.11247516Z",
+                                                      "type":  "alerting"
+                                                  },
+                                                  {
+                                                      "state":  "inactive",
+                                                      "name":  "NT548Lab3NodeCPUHigh",
+                                                      "query":  "(100 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100) \u003e 80",
+                                                      "duration":  120,
+                                                      "keepFiringFor":  0,
+                                                      "labels":  {
+                                                                     "severity":  "warning",
+                                                                     "team":  "nt548-lab3"
+                                                                 },
+                                                      "annotations":  {
+                                                                          "description":  "Mức sử dụng CPU của node {{ $labels.instance }} là {{ $value | printf \"%.1f\" }}% trong 5 phút gần nhất (ngưỡng 80%).",
+                                                                          "summary":  "Node {{ $labels.instance }} có CPU sử dụng \u003e 80%"
+                                                                      },
+                                                      "alerts":  [
+
+                                                                 ],
+                                                      "health":  "ok",
+                                                      "evaluationTime":  0.00039196,
+                                                      "lastEvaluation":  "2026-12-18T17:24:41.113328593Z",
+                                                      "type":  "alerting"
+                                                  }
+                                              ],
+                                    "interval":  15,
+                                    "limit":  0,
+                                    "evaluationTime":  0.003884971,
+                                    "lastEvaluation":  "2026-12-18T17:24:41.109840972Z"
+                                }
+                            ]
+             }
+}

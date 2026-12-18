@@ -1,8 +1,8 @@
-﻿# Captured 2026-12-18 17:44:05 +07:00 after the alert resolved. Counters are cumulative for this Alertmanager process.
-alertmanager_alerts_received_total{status="firing",version="v2"} 11
-alertmanager_alerts_received_total{status="resolved",version="v2"} 8
-alertmanager_notification_latency_seconds_count{integration="email"} 4
-alertmanager_notification_latency_seconds_count{integration="slack"} 4
+# Captured 2026-12-19 (local) after NT548Lab3AppHighErrorRate resolved and Alertmanager sent resolved notifications. Counters are cumulative for the current Alertmanager process.
+alertmanager_alerts_received_total{status="firing",version="v2"} 5
+alertmanager_alerts_received_total{status="resolved",version="v2"} 4
+alertmanager_notification_latency_seconds_count{integration="email"} 2
+alertmanager_notification_latency_seconds_count{integration="slack"} 2
 alertmanager_notifications_failed_total{integration="email",reason="authError"} 0
 alertmanager_notifications_failed_total{integration="email",reason="clientError"} 0
 alertmanager_notifications_failed_total{integration="email",reason="configError"} 0
@@ -29,6 +29,5 @@ alertmanager_notifications_failed_total{integration="slack",reason="rateLimited"
 alertmanager_notifications_failed_total{integration="slack",reason="requestError"} 0
 alertmanager_notifications_failed_total{integration="slack",reason="serverError"} 0
 alertmanager_notifications_failed_total{integration="slack",reason="templateError"} 0
-alertmanager_notifications_total{integration="email"} 4
-alertmanager_notifications_total{integration="slack"} 4
-
+alertmanager_notifications_total{integration="email"} 2
+alertmanager_notifications_total{integration="slack"} 2

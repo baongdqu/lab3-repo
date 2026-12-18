@@ -1,10 +1,10 @@
 {
   "headers": {
-    "Date": "Fri, 18 Dec 2026 10:31:29 +0000",
+    "Date": "Fri, 18 Dec 2026 17:11:35 +0000",
     "From": "baongdqu@gmail.com",
     "To": "baongdqu@gmail.com",
     "Subject": "[FIRING] NT548Lab3AppHighErrorRate (warning)",
-    "Message-ID": "<1797589889120335202.2757190851832793816@alertmanager-kube-prometheus-stack-alertmanager-0>"
+    "Message-ID": "<1797613895507699800.274136474402708581@alertmanager-kube-prometheus-stack-alertmanager-0>"
   },
-  "body_text": "[FIRING:1] NT548Lab3AppHighErrorRate (api-gateway monitoring/kube-prometheus-stack-prometheus warning nt548-lab3)\n1 alert for\nalertname=NT548Lab3AppHighErrorRate\nView in Alertmanager\n[1] Firing\nLabels\nalertname = NT548Lab3AppHighErrorRate\njob = api-gateway\nprometheus = monitoring/kube-prometheus-stack-prometheus\nseverity = warning\nteam = nt548-lab3\nAnnotations\ndescription = Service api-gateway có tỷ lệ response 5xx là 94.63% trong 2 phút gần nhất (ngưỡng 5%).\nsummary = Ứng dụng api-gateway có tỷ lệ lỗi 5xx > 5%\nSource\nSent by Alertmanager"
+  "body_text": "[FIRING:1] NT548Lab3AppHighErrorRate api-gateway lab3-app (monitoring/kube-prometheus-stack-prometheus warning nt548-lab3)\n1 alert for\nalertname=NT548Lab3AppHighErrorRate\njob=api-gateway\nnamespace=lab3-app\nView in Alertmanager\n[1] Firing\nLabels\nalertname = NT548Lab3AppHighErrorRate\njob = api-gateway\nnamespace = lab3-app\nprometheus = monitoring/kube-prometheus-stack-prometheus\nseverity = warning\nteam = nt548-lab3\nAnnotations\ndescription = Service api-gateway có tỷ lệ response 5xx là 100% trong 2 phút gần nhất (ngưỡng 5%).\nsummary = Ứng dụng api-gateway có tỷ lệ lỗi 5xx > 5%\nSource\nSent by Alertmanager"
 }

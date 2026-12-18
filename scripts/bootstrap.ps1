@@ -26,9 +26,13 @@ foreach ($tool in @('docker', 'kubectl', 'helm', 'minikube', 'python')) {
 
 Write-Host '[1/7] Helm repositories and minikube cluster'
 helm repo add cilium https://helm.cilium.io/ --force-update | Out-Host
+Assert-LastExit 'helm repo add cilium'
 helm repo add jetstack https://charts.jetstack.io --force-update | Out-Host
+Assert-LastExit 'helm repo add jetstack'
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts --force-update | Out-Host
+Assert-LastExit 'helm repo add prometheus-community'
 helm repo update | Out-Host
+Assert-LastExit 'helm repo update'
 
 if (-not $SkipStart) {
     minikube status -p $Profile | Out-Host
@@ -135,14 +139,19 @@ if (-not $SkipImages) {
 kubectl apply -k apps/manifests | Out-Host
 Assert-LastExit 'apply apps kustomization'
 kubectl apply -f monitoring/servicemonitor-app.yaml | Out-Host
+Assert-LastExit 'apply ServiceMonitor'
 kubectl apply -f monitoring/prometheus-rules.yaml | Out-Host
+Assert-LastExit 'apply PrometheusRule'
 kubectl apply -f monitoring/dashboards-configmaps.yaml | Out-Host
+Assert-LastExit 'apply dashboard ConfigMaps'
 kubectl apply -f platform/ingress | Out-Host
-Assert-LastExit 'apply monitoring/ingress manifests'
+Assert-LastExit 'apply Ingress manifests'
 kubectl -n lab3-app rollout status deployment/api-gateway --timeout=180s | Out-Host
+Assert-LastExit 'rollout api-gateway'
 kubectl -n lab3-app rollout status deployment/catalog-service --timeout=180s | Out-Host
+Assert-LastExit 'rollout catalog-service'
 kubectl -n lab3-app rollout status deployment/orders-service --timeout=180s | Out-Host
-Assert-LastExit 'app rollouts'
+Assert-LastExit 'rollout orders-service'
 
 Write-Host '[7/7] Done. Next steps:'
 Write-Host '  1) powershell -ExecutionPolicy Bypass -File scripts/configure-alerting.ps1'

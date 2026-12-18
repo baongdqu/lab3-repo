@@ -36,6 +36,11 @@ prometheus:
     retentionSize: 2GB
     scrapeInterval: 15s
     evaluationInterval: 15s
+    # Public base URL used to build "Source" links in Alertmanager emails.
+    # It must match the Ingress hostname and the port users actually reach.
+    # With the local minikube tunnel on a random HTTPS port, override this to
+    # https://prometheus.lab3.test:<tunnel-port> or front it on port 443.
+    externalUrl: https://prometheus.lab3.test
     # The release label (release: kube-prometheus-stack) must be present on our
     # ServiceMonitor and PrometheusRule objects for Prometheus to select them.
     serviceMonitorSelectorNilUsesHelmValues: true
@@ -54,6 +59,9 @@ alertmanager:
   alertmanagerSpec:
     replicas: 1
     retention: 48h
+    # Base URL used for the "View in Alertmanager" link in notification emails.
+    # Keep it aligned with the Alertmanager Ingress and the externally reachable port.
+    externalUrl: https://alertmanager.lab3.test
     # Created by scripts/configure-alerting.ps1 from the template in
     # monitoring/alertmanager/. The Secret contains the only copy of the
     # Slack webhook and SMTP credentials used by Alertmanager.

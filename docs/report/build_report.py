@@ -472,7 +472,7 @@ def add_cover(doc: Document) -> None:
         ("Lớp", "NT548.R11"),
         ("Giảng viên hướng dẫn", "ThS. Lê Anh Tuấn"),
         ("Nhóm thực hiện", "Nhóm 1"),
-        ("Thời gian thực hiện", "Ngày 18 tháng 12 năm 2026"),
+        ("Thời gian thực hiện", "Đêm 18–19 tháng 12 năm 2026"),
         ("Mã nguồn / minh chứng", "github.com/baongdqu/lab3-repo"),
     ]:
         row = info.add_row().cells
@@ -563,7 +563,7 @@ def add_toc(doc: Document) -> None:
          indent=False, after=8)
 
     doc.add_heading("Kết quả cốt lõi trong một khung nhìn", level=2)
-    callout(doc, "HOÀN THÀNH END-TO-END — 13/13 kiểm tra đạt, 24/24 test đạt",
+    callout(doc, "HOÀN THÀNH END-TO-END — 13/13 kiểm tra đạt, 25/25 test đạt",
             "• 4/4 target ứng dụng UP (api-gateway ×2, catalog-service, orders-service), metrics tại /metrics.\n"
             "• 3 Ingress HTTPS riêng cho Prometheus, Alertmanager, Grafana; certificate do cert-manager cấp; curl xác thực tin cậy HTTP 200.\n"
             "• 4 PrometheusRule tên riêng NT548Lab3*; đã gây lỗi thật thấy rule Firing, Alertmanager gửi Slack và Email, reset thấy RESOLVED.\n"
@@ -594,17 +594,17 @@ def add_summary(doc: Document) -> None:
               "báo khôi phục khi nhóm đưa hệ thống về trạng thái bình thường.")
     caption(doc, "Bảng 0.2 — Đối chiếu năm yêu cầu với kết quả và minh chứng", before=True, keep_with_next=True)
     add_table(doc, ["Yêu cầu", "Kết quả thực tế", "Minh chứng gốc"], [
-        ["1. Helm kube-prometheus-stack", "Chart 96.7.0 (app v0.95.2), release kube-prometheus-stack revision 3, namespace monitoring. Prometheus v3.17.0, Alertmanager v0.35.1, Grafana v13.4.0, operator, kube-state-metrics, node-exporter đều sẵn sàng. Values không chứa secret.", "values yaml; helm list; verify-output.txt"],
+        ["1. Helm kube-prometheus-stack", "Chart 96.7.0 (app v0.95.2), release kube-prometheus-stack revision 4, namespace monitoring. Prometheus v3.17.0, Alertmanager v0.35.1, Grafana v13.4.0, operator, kube-state-metrics, node-exporter đều sẵn sàng. Values không chứa secret; externalUrl trỏ hostname HTTPS lab.", "values yaml; helm list; verify-output.txt"],
         ["2. cert-manager + Ingress TLS Cilium", "cert-manager v1.22.0; ClusterIssuer lab3-selfsigned Ready. 3 Certificate Ready, SAN đúng 3 hostname, class cilium. GET qua HTTPS trả 200; curl --cacert báo ssl_verify_result=0.", "tls-https-verification.txt; certs/*.crt; các ảnh UI qua HTTPS"],
         ["3. ServiceMonitor — target UP", "ServiceMonitor lab3-app-monitor được chọn nhờ label release=kube-prometheus-stack. 4/4 target namespace lab3-app UP: api-gateway ×2, catalog-service, orders-service; metrics port http-metrics, scrape 15s.", "prometheus-targets-app-up.png; prometheus-app-targets.json"],
-        ["4. Alert rules + Slack/Email", "4 rule tên NT548Lab3*, đủ expr/for/severity/annotations. Lỗi thật chuyển rule sang Firing, Alertmanager gửi Slack + Email; email thật nhận được; reset chuyển Resolved. notifications_failed_total=0 cho cả hai integration.", "prometheus-alerts-firing.png; alertmanager-firing.png; email-firing/resolved.png + .eml; metrics txt"],
+        ["4. Alert rules + Slack/Email", "4 rule tên NT548Lab3*, đủ expr/for/severity/annotations; rule error/latency loại request probe, AppDown dùng replicas_available của Deployment. Lỗi thật chuyển rule sang Firing (giá trị 5xx=100%, label namespace/job đầy đủ), Alertmanager gửi Slack + Email; reset chuyển Resolved. notifications_failed_total=0 cho cả hai integration.", "prometheus-alerts-firing.png; alertmanager-firing.png; email-firing/resolved.png + .eml; metrics txt; prometheus-rules-appdown-firing.json"],
         ["5. Grafana dashboards tự xây", "Namespace Overview 4 panel (CPU, RAM, số Pod, trạng thái Pod) + biến namespace multi/includeAll; Application Metrics 5 panel (request rate, 5xx, p95 latency, replica, status). Nạp qua 2 ConfigMap, không dùng dashboard mặc định của chart.", "grafana-*.png; dashboards/*.json; dashboards-configmaps.yaml"],
     ], [3.5, 9.2, 4.3], font_size=8.1, first_col_bold=True)
 
     doc.add_heading("Phạm vi, thời gian và môi trường", level=2)
     bullets(doc, [
         "**Phạm vi:** toàn bộ năm câu của bài thực hành Lab 03, triển khai thật trên Kubernetes, không dùng dữ liệu mô phỏng hay ảnh dựng. Ứng dụng lưu dữ liệu trong bộ nhớ — phù hợp mục tiêu lab là giám sát; không bao gồm cơ sở dữ liệu bền vững.",
-        "**Thời gian thực hiện:** ngày 18/12/2026. Địa điểm: môi trường Docker Desktop + minikube trên máy của nhóm. Báo cáo hoàn thiện ngay sau khi kiểm chứng và khôi phục trạng thái lành mạnh.",
+        "**Thời gian thực hiện:** đêm 18–19/12/2026 (phiên rà soát và diễn tập cuối ngày 19/12 giờ Việt Nam). Địa điểm: môi trường Docker Desktop + minikube trên máy của nhóm. Báo cáo hoàn thiện ngay sau khi kiểm chứng và khôi phục trạng thái lành mạnh.",
         "**Cluster:** minikube v1.39, profile lab3-cluster, 1 node Docker driver, Kubernetes v1.37.0, 4 vCPU / 5120 MiB cấp cho node. Docker Engine 29.7.2. Node InternalIP 192.168.49.2.",
         "**Công cụ:** kubectl, Helm v3.22.2, Python 3.12.9 với FastAPI/Uvicorn/httpx/prometheus-client; pytest 8.3.5 + PyYAML 6.0.3 cho kiểm thử; Playwright + Chrome headless cho ảnh chụp giao diện qua HTTPS.",
         "**Nguyên tắc bảo mật và tái lập:** mọi cấu hình nằm trong file văn bản có thể review; secret thật chỉ tạo trong Kubernetes Secret bằng script không in giá trị; không có mật khẩu/token trong git; các bước cài đặt có script PowerShell idempotent và README.",
@@ -892,24 +892,38 @@ def add_chapter4(doc: Document) -> None:
               "NT548Lab3, giữ bốn rule duy nhất vì defaultRules.create=false; bảng dưới là nội dung đã triển khai.")
     caption(doc, "Bảng 4.1 — Bốn alert rule đang được Prometheus đánh giá", before=True, keep_with_next=True)
     add_table(doc, ["Tên rule", "Điều kiện rút gọn (PromQL đầy đủ trong file)", "for", "Severity / mục đích"], [
-        ["NT548Lab3AppDown", "max by (job) (up{namespace=\"lab3-app\"}) == 0 — tất cả target của một job đều mất.", "1m", "critical — phát hiện service không còn được scrape."],
-        ["NT548Lab3AppHighErrorRate", "rate(http_requests_total{namespace=\"lab3-app\",status=~\"5..\"}[2m]) / clamp_min(rate(tổng[2m]),1e-9) > 0.05", "1m", "warning — tỷ lệ HTTP 5xx > 5% trong 2 phút."],
-        ["NT548Lab3AppHighLatency", "histogram_quantile(0.95, sum by (le,job)(rate(http_request_duration_seconds_bucket[3m]))) > 1", "2m", "warning — p95 latency > 1 giây trong 3 phút."],
+        ["NT548Lab3AppDown", "max by (namespace, deployment) (kube_deployment_status_replicas_available{namespace=\"lab3-app\"} == 0) — Deployment không còn replica khả dụng, kể cả khi bị scale về 0 hoặc target biến mất.", "1m", "critical — phát hiện Deployment ứng dụng mất toàn bộ replica khả dụng."],
+        ["NT548Lab3AppHighErrorRate", "sum by (namespace,job)(rate(http_requests_total{namespace=\"lab3-app\",status=~\"5..\",route!~\"/health|/ready\"}[2m])) / clamp_min(sum by (namespace,job)(rate(cùng bộ lọc route}[2m])),1e-9) > 0.05", "1m", "warning — tỷ lệ HTTP 5xx > 5% trên traffic nghiệp vụ trong 2 phút; không tính probe."],
+        ["NT548Lab3AppHighLatency", "histogram_quantile(0.95, sum by (le,namespace,job)(rate(http_request_duration_seconds_bucket{namespace=\"lab3-app\",route!~\"/health|/ready\"}[3m]))) > 1", "2m", "warning — p95 latency > 1 giây trong 3 phút trên traffic nghiệp vụ."],
         ["NT548Lab3NodeCPUHigh", "(100 - avg by(instance)(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))*100) > 80", "2m", "warning — CPU node > 80% trong 5 phút."],
     ], [3.3, 7.1, 1.0, 5.6], font_size=8.1, first_col_bold=True)
-    body(doc, "Rule error rate dùng mẫu số clamp_min(..., 1e-9) để tránh chia cho 0 khi chưa có request, đồng thời "
-              "bảo đảm 0 lỗi không sinh cảnh báo. Rule latency dùng histogram_quantile trên các bucket của histogram "
-              "đã ghi ở middleware. Công thức CPU node lấy nghịch đảo thời gian idle để ra phần trăm bận. Mỗi rule "
-              "có labels team: nt548-lab3, severity tương ứng, annotations.summary ngắn và description nêu ngưỡng "
-              "cùng giá trị thực tế (dùng template $labels, $value). Tất cả rule thuộc group nt548-lab3-app.rules, "
-              "interval 15s. Khi kiểm tra qua /api/v1/rules, đúng 4 rule NT548Lab3* xuất hiện, health=ok và khi "
-              "chưa gây lỗi cả bốn inactive. PromQL đầy đủ nằm trong monitoring/prometheus-rules.yaml.")
+    body(doc, "Rule error rate và latency loại các request /health, /ready khỏi cả tử số lẫn mẫu số/histogram vì "
+              "probe 200 OK không phải traffic nghiệp vụ; nếu tính vào, probe định kỳ sẽ pha loãng tỷ lệ lỗi và có "
+              "thể khiến cảnh báo không chạy khi traffic thật thấp. Các phép tổng hợp giữ lại namespace và job để "
+              "Alertmanager gom nhóm, hiển thị và gửi thông báo đúng ngữ cảnh. Rule error rate dùng mẫu số "
+              "clamp_min(..., 1e-9) để tránh chia cho 0 khi chưa có request, đồng thời bảo đảm 0 lỗi không sinh "
+              "cảnh báo. Rule latency dùng histogram_quantile trên các bucket của histogram đã ghi ở middleware. "
+              "Rule AppDown dựa vào kube_deployment_status_replicas_available của kube-state-metrics thay vì chỉ "
+              "up == 0, vì khi Deployment bị scale về 0 chuỗi up biến mất và phép so sánh == 0 trả về rỗng; cách mới "
+              "phát hiện được cả tình huống mất toàn bộ replica. Công thức CPU node lấy nghịch đảo thời gian idle để "
+              "ra phần trăm bận. Mỗi rule có labels team: nt548-lab3, severity tương ứng, annotations.summary ngắn "
+              "và description nêu ngưỡng cùng giá trị thực tế. Tất cả rule thuộc group nt548-lab3-app.rules, interval "
+              "15s. Khi kiểm tra qua /api/v1/rules, đúng 4 rule NT548Lab3* xuất hiện, health=ok; thử scale "
+              "catalog-service về 0 cho thấy NT548Lab3AppDown chuyển pending rồi firing với value=0, label "
+              "deployment=catalog-service, namespace=lab3-app; scale lại 1 rule trở về inactive.")
     code_block(doc,
         "- alert: NT548Lab3AppHighErrorRate\n"
         "  expr: |\n"
-        "    sum by (job) (rate(http_requests_total{namespace=\"lab3-app\",status=~\"5..\"}[2m]))\n"
+        "    sum by (namespace, job) (\n"
+        "      rate(http_requests_total{namespace=\"lab3-app\",status=~\"5..\",route!~\"/health|/ready\"}[2m])\n"
+        "    )\n"
         "    /\n"
-        "    clamp_min(sum by (job) (rate(http_requests_total{namespace=\"lab3-app\"}[2m])), 1e-9)\n"
+        "    clamp_min(\n"
+        "      sum by (namespace, job) (\n"
+        "        rate(http_requests_total{namespace=\"lab3-app\",route!~\"/health|/ready\"}[2m])\n"
+        "      ),\n"
+        "      1e-9\n"
+        "    )\n"
         "    > 0.05\n"
         "  for: 1m\n"
         "  labels: {severity: warning, team: nt548-lab3}\n"
@@ -929,7 +943,7 @@ def add_chapter4(doc: Document) -> None:
     code_block(doc,
         "route:\n"
         "  receiver: \"null\"                    # mặc định không gửi các alert ngoài phạm vi lab\n"
-        "  group_by: ['alertname', 'namespace', 'service']\n"
+        "  group_by: ['alertname', 'namespace', 'job']\n"
         "  group_wait: 10s\n"
         "  group_interval: 1m\n"
         "  repeat_interval: 4h\n"
@@ -958,12 +972,13 @@ def add_chapter4(doc: Document) -> None:
     bullets(doc, [
         "**Một nhóm nhận cả hai kênh:** receiver lab3-slack-email chứa đồng thời slack_configs (Incoming Webhook) và email_configs (SMTP TLS), đều bật send_resolved: true; cảnh báo Firing được gửi tới Slack và Email, khi khôi phục cũng gửi trạng thái Resolved.",
         "**Chỉ gửi cảnh báo Lab 3:** route gốc receiver null; con chỉ khớp alertname =~ NT548Lab3.* và continue false. Điều này tránh vô tình gửi Watchdog hay cảnh báo hạ tầng khác vào kênh của nhóm. Nhóm cũng tắt defaultRules của chart nên chỉ còn 4 cảnh báo tự viết.",
-        "**Gom nhóm và chống ồn:** group_by alertname/namespace/service, group_wait 10s, group_interval 1m, repeat_interval 4h; inhibit critical→warning cùng alertname/namespace/service. Cấu hình SMTP dùng smtp.gmail.com:587 kèm smtp_require_tls=true, xác thực bằng app password riêng (không dùng mật khẩu tài khoản chính); credential được cung cấp trực tiếp bởi nhóm và không nằm trong báo cáo/repo.",
+        "**Gom nhóm và chống ồn:** group_by alertname/namespace/job (các label đều có trên alert ứng dụng; rule node không có namespace/job nên chỉ gom theo alertname), group_wait 10s, group_interval 1m, repeat_interval 4h; inhibit critical→warning cùng alertname/namespace/job. Template Slack dùng {{ with .Labels.namespace }} để chỉ in dòng Namespace khi có, tránh dòng trống ở alert node. Cấu hình SMTP dùng smtp.gmail.com:587 kèm smtp_require_tls=true, xác thực bằng app password riêng (không dùng mật khẩu tài khoản chính); credential được cung cấp trực tiếp bởi nhóm và không nằm trong báo cáo/repo.",
     ])
 
     doc.add_heading("4.3. Diễn tập thực tế: Firing → gửi Slack/Email → Resolved", level=2)
     body(doc, "Nhóm không chỉ chứng minh rule có cú pháp đúng mà đã gây lỗi thật trên api-gateway rồi quan sát "
-              "toàn bộ chuỗi. Kịch bản cuối được thực hiện lúc khoảng 17:29–17:39 ngày 18/12/2026 (giờ Việt Nam). "
+              "toàn bộ chuỗi. Kịch bản cuối được thực hiện lúc khoảng 00:09–00:19 ngày 19/12/2026 (giờ Việt Nam; "
+              "tương ứng 17:09–17:19 UTC ngày 18/12/2026). "
               "Các bước: (1) giữ một port-forward tới svc/api-gateway; (2) đặt FAIL_RATE=1 cho Deployment và chờ "
               "rollout hai Pod mới; (3) chạy load_test.py 8 request/giây trong 360 giây tới các route nghiệp vụ; "
               "(4) theo dõi Prometheus rule, Alertmanager active alerts, email và Slack; (5) đặt FAIL_RATE=0, "
@@ -983,10 +998,12 @@ def add_chapter4(doc: Document) -> None:
               "route sản phẩm/đơn hàng; công cụ in thống kê mỗi 30 giây. Kết quả lần cuối: tổng 2.880 request, "
               "toàn bộ HTTP 500 (các nhóm lỗi gồm /api/orders, /api/products, /api/products/1, "
               "/api/products?category=keyboard). Vì các probe /health /ready vẫn 200 nên hai gateway Pod vẫn "
-              "Ready, target up=1; cảnh báo phát từ ngữ nghĩa lỗi HTTP chứ không phải Pod bị restart. Trong "
-              "email do Alertmanager gửi, description ghi tỷ lệ 5xx 94,63% tính trên cửa sổ rate 2 phút tại thời "
-              "điểm đánh giá (ngưỡng 5%); biểu đồ dashboard hiển thị 100% ở thời điểm hiện tại khi tất cả request "
-              "đang lỗi. Hai con số khác nhau do cửa sổ tính (giá trị tức thời/2 phút) nhưng cùng khẳng định lỗi vượt ngưỡng.")
+              "Ready, target up=1; cảnh báo phát từ ngữ nghĩa lỗi HTTP chứ không phải Pod bị restart. Rule error "
+              "rate và latency đều lọc bỏ các route probe khỏi cả tử số và mẫu số/histogram. Vì vậy sau khi sửa, "
+              "Prometheus ghi value=1 (100% lỗi) trên nhãn job=api-gateway, namespace=lab3-app; email Alertmanager "
+              "gửi cũng ghi tỷ lệ 5xx 100% trên cửa sổ rate 2 phút, khớp hoàn toàn với dashboard. Trước khi sửa, "
+              "probe 200 OK bị tính vào mẫu số làm alert chỉ báo 94,63% dù toàn bộ traffic nghiệp vụ lỗi; đó là "
+              "lỗi ngữ nghĩa đã được khắc phục và được kiểm chứng lại bằng diễn tập này.")
     add_picture(doc, "prometheus-alerts-firing.png", 16.4,
                 "Hình 4.1 — Prometheus Alerts: lọc NT548Lab3AppHighErrorRate, trạng thái FIRING (1); ba rule còn lại INACTIVE")
     add_picture(doc, "alertmanager-firing.png", 16.4,
@@ -995,30 +1012,34 @@ def add_chapter4(doc: Document) -> None:
                 "Hình 4.3 — Grafana Application Metrics trong lúc lỗi: tỷ lệ HTTP 5xx 100%, request HTTP 500 tăng, p95 latency ở mức vài ms; replica vẫn available")
     body(doc, "Sau khi Alertmanager nhận alert đã firing, nó gửi thông báo theo đúng receiver. Bằng chứng định lượng "
               "được lấy trực tiếp từ endpoint /metrics của Alertmanager trong lúc alert active và sau khi resolved. "
-              "Bộ đếm là luỹ kế trong vòng đời tiến trình Alertmanager (gồm các lần diễn tập trước đó), nhưng điều "
-              "quan trọng là không có bất kỳ lỗi nào ở kênh nào và giá trị tiếp tục tăng sau lần firing/resolved này.")
+              "Bộ đếm là luỹ kế trong vòng đời tiến trình Alertmanager hiện tại (đã khởi động lại khi nạp cấu hình "
+              "mới); điều quan trọng là không có bất kỳ lỗi nào ở kênh nào và giá trị tiếp tục tăng sau lần "
+              "firing/resolved này.")
     caption(doc, "Bảng 4.2 — Bộ đếm gửi thông báo của Alertmanager tại thời điểm alert đang Firing", before=True, keep_with_next=True)
     add_table(doc, ["Integration", "notifications_total", "notifications_failed_total (mọi reason)", "Ghi chú"], [
-        ["slack", "3", "0", "Các lần gửi trước (gồm resolved trước đó) cộng dồn tới 3; lần Firing này gửi thành công, không lỗi."],
-        ["email", "3", "0", "email_configs dùng SMTP TLS tới hộp thư đã khai báo; nội dung email thực nhận bên dưới."],
+        ["slack", "1", "0", "Tiến trình Alertmanager mới ghi nhận 1 lần gửi thành công cho Firing; không lỗi."],
+        ["email", "1", "0", "email_configs dùng SMTP TLS tới hộp thư đã khai báo; nội dung email thực nhận bên dưới."],
     ], [2.5, 4.0, 6.0, 4.5], font_size=8.6, align_center_cols={1, 2})
-    body(doc, "Sau khi reset FAIL_RATE=0 và chờ đánh giá lại, cả hai integration đều tăng lên 4 và failures vẫn 0; "
+    body(doc, "Sau khi reset FAIL_RATE=0 và chờ đánh giá lại, cả hai integration đều tăng lên 2 và failures vẫn 0; "
               "rule trở lại inactive, active alerts của Alertmanager rỗng. Snapshot đầy đủ ở "
               "docs/evidence/alertmanager-delivery-metrics.txt và alertmanager-delivery-metrics-resolved.txt.")
 
-    body(doc, "Email thực nhận có tiêu đề [FIRING] NT548Lab3AppHighErrorRate (warning) lúc 10:31:29 UTC ngày "
-              "18/12/2026, From/To đều là baongdqu@gmail.com (hộp thư nhóm dùng để kiểm chứng). Nhóm đọc lại "
+    body(doc, "Email thực nhận có tiêu đề [FIRING] NT548Lab3AppHighErrorRate (warning) lúc 17:11:35 UTC ngày "
+              "18/12/2026 (00:11:35 ngày 19/12 giờ Việt Nam), From/To đều là baongdqu@gmail.com (hộp thư nhóm "
+              "dùng để kiểm chứng). Nhóm đọc lại "
               "hộp thư bằng IMAP với đúng app password đã cấp, lưu nguyên .eml, HTML đã decode và một bản JSON "
               "header/body; ảnh dưới là HTML thực của email được mở lại bằng trình duyệt headless để đưa vào báo cáo "
-              "(không chỉnh sửa chữ). Nội dung thể hiện nhãn job=api-gateway, severity=warning, team=nt548-lab3, "
-              "annotation description nêu tỷ lệ 5xx 94,63% trong 2 phút gần nhất (ngưỡng 5%) và liên kết View in "
-              "Alertmanager.")
+              "(không chỉnh sửa chữ). Nội dung thể hiện đầy đủ nhãn job=api-gateway, namespace=lab3-app, "
+              "severity=warning, team=nt548-lab3; annotation description nêu tỷ lệ 5xx 100% trong 2 phút gần nhất "
+              "(ngưỡng 5%). Các liên kết trong email đã dùng externalUrl https://alertmanager.lab3.test và "
+              "https://prometheus.lab3.test thay cho DNS nội bộ ...monitoring:9093/9090; khi chạy local cần map "
+              "hostname về 127.0.0.1 và cổng tunnel (hoặc reverse proxy 443) để mở liên kết.")
     add_picture(doc, "email-firing.png", 14.7,
                 "Hình 4.4 — Email [FIRING] thực nhận từ Alertmanager; hiển thị lại từ HTML đã lưu trong docs/evidence/email-firing.html")
     caption(doc, "Bảng 4.3 — Hai email Alertmanager thực nhận trong lần diễn tập cuối", before=True, keep_with_next=True)
     add_table(doc, ["Trạng thái", "Thời gian gửi (UTC)", "Tiêu đề email", "Tệp gốc"], [
-        ["Firing", "10:31:29 — 18/12/2026", "[FIRING] NT548Lab3AppHighErrorRate (warning)", "email-firing.eml / .html / .json"],
-        ["Resolved", "10:38:09 — 18/12/2026", "[RESOLVED] NT548Lab3AppHighErrorRate (warning)", "email-resolved.eml / .html / .json"],
+        ["Firing", "17:11:35 UTC — 18/12/2026", "[FIRING] NT548Lab3AppHighErrorRate (warning)", "email-firing.eml / .html / .json"],
+        ["Resolved", "17:18:14 UTC — 18/12/2026", "[RESOLVED] NT548Lab3AppHighErrorRate (warning)", "email-resolved.eml / .html / .json"],
     ], [1.9, 3.5, 7.6, 4.0], font_size=8.5, align_center_cols={0, 1})
     body(doc, "Ảnh email Resolved và bằng chứng sau khôi phục được đặt ngay sau đây; nội dung chuyển sang [RESOLVED] "
               "và [1] Resolved, cùng danh sách nhãn như lúc firing. Việc email resolved thực sự đến hộp thư chứng minh "
@@ -1029,8 +1050,8 @@ def add_chapter4(doc: Document) -> None:
     body(doc, "Về Slack, Incoming Webhook chỉ là kênh ghi một chiều, không có endpoint đọc lại lịch sử tin nhắn "
               "bằng webhook nên nhóm không thể chụp lại nội dung channel từ chính credential đó. Nhóm đã kiểm tra "
               "webhook độc lập trước khi diễn tập: HTTP POST JSON trả HTTP 200 body \"ok\"; trong lúc Alertmanager "
-              "firing, các counter notifications_total{integration=\"slack\"}=3 và toàn bộ "
-              "notifications_failed_total{integration=\"slack\",reason=...}=0; sau resolved tăng lên 4. Kết hợp "
+              "firing, các counter notifications_total{integration=\"slack\"}=1 và toàn bộ "
+              "notifications_failed_total{integration=\"slack\",reason=...}=0; sau resolved tăng lên 2. Kết hợp "
               "phản hồi 200 ok và counter không lỗi cho thấy Alertmanager đã gửi thông báo tới Slack. Thành viên "
               "có quyền vào channel có thể mở trực tiếp để xem nội dung tin [FIRING]/[RESOLVED]. Báo cáo không "
               "tạo ảnh giả cho Slack; README cũng nêu rõ giới hạn minh chứng này.")
@@ -1138,7 +1159,8 @@ def add_conclusion(doc: Document) -> None:
               "đều nằm trong repo lab3-repo và có thể tái lập bằng các bước README.")
     body(doc, "Kết quả kiểm chứng tự động cuối cùng: 13/13 PASS ở scripts/verify.ps1 (6 nhóm Pod Ready, 3 Certificate "
               "Ready, 4/4 app target UP, đúng 4 rule health=ok, 2 dashboard ConfigMap, Grafana health ok, 2 Secret "
-              "tồn tại); 24/24 test đạt (13 unit test ứng dụng + 11 test tĩnh manifest/dashboard/template). Trạng "
+              "tồn tại); 25/25 test đạt (14 unit test ứng dụng + 11 test tĩnh manifest/dashboard/template, gồm test "
+              "unhandled exception được ghi thành HTTP 500 và test ngữ nghĩa PromQL/label/routing). Trạng "
               "thái cuối của cluster: FAIL_RATE=0, SLOW_MS=0, bốn alert rule inactive, Alertmanager không còn "
               "active alert, API gateway trả HTTP 200 cho /api/products. Cluster lab3-cluster được giữ chạy để "
               "người đọc có thể mở lại các giao diện; khi cần giải phóng tài nguyên, dùng scripts/cleanup.ps1 -Force.")
@@ -1151,6 +1173,7 @@ def add_conclusion(doc: Document) -> None:
         ["Panel CPU/RAM/số Pod trên dashboard namespace trống dù Prometheus UP.", "cAdvisor trên Kubernetes 1.37 không còn label container cho các series này; query có container!=\"\" trả rỗng.", "Truy vấn thực từng series, bỏ điều kiện label container thừa, giữ lọc namespace và cpu=\"total\"; đối chiếu kết quả trước khi chốt JSON."],
         ["Port-forward 18080/19093 báo connection refused sau khi set env/rollout.", "kubectl port-forward gắn với Pod cũ bị thay; listener cũ mất kết nối tới backend.", "Chạy lại port-forward sau mỗi rollout; trong script kiểm chứng, dùng Service proxy/kubectl get --raw để không phụ thuộc port-forward."],
         ["Panel Grafana trống vài giây ngay sau đăng nhập hoặc ngay sau khi đổi dashboard.", "Frontend Grafana 13 cần thời gian khởi tạo datasource/tải plugin và render; không phải lỗi Prometheus (log queryData status=ok).", "Chờ legend/dữ liệu xuất hiện rồi mới chụp ảnh; kiểm tra datasource health OK; không kết luận dashboard lỗi chỉ dựa ảnh chụp quá sớm."],
+        ["Rà soát sau diễn tập: email báo 94,63% trong khi dashboard 100%; thông báo thiếu Namespace; link email trỏ DNS nội bộ; rule AppDown không thấy Deployment scale 0; exception chưa đếm; email/alert chưa có test ngữ nghĩa.", "Probe /health /ready 200 bị tính vào mẫu số rule; rule thiếu label namespace/job; chưa cấu hình externalUrl; AppDown chỉ dựa up==0; middleware không bọc call_next; test cũ chỉ kiểm cấu trúc.", "Lọc route probe ở tử/mẫu/histogram; giữ namespace/job; đổi group_by/inhibit/template sang job và in Namespace có điều kiện; đặt externalUrl HTTPS; AppDown dùng replicas_available (thử scale 0 thấy firing); bọc try/except/finally và thêm test; cập nhật tài liệu + diễn tập lại cho kết quả 100%."],
     ], [4.4, 5.4, 7.2], font_size=7.8, first_col_bold=True)
 
     doc.add_heading("6.3. Hạn chế và hướng phát triển", level=2)
@@ -1256,9 +1279,9 @@ def add_appendix(doc: Document) -> None:
         ["Kiểm chứng chung", "verify-output.txt", "Kết quả 13 PASS/0 FAIL của scripts/verify.ps1; Helm releases, Pod Ready, Certificate, Ingress, targets, rules, dashboard ConfigMap, Grafana health, Secret tồn tại."],
         ["Câu 2 — TLS", "tls-https-verification.txt; certs/*.crt", "SAN, issuer, hiệu lực certificate; curl --cacert trả HTTP 200 và ssl_verify_result=0 cho 3 hostname; chỉ public certificate."],
         ["Câu 3 — targets", "prometheus-targets-app-up.png; prometheus-app-targets.json", "Nhóm lab3-app-monitor 4/4 UP, nhãn namespace/service/job; nội dung activeTargets (rút gọn trường cần thiết)."],
-        ["Câu 4 — rules", "prometheus-rules-firing.json; prometheus-alerts-firing.png", "Cấu trúc rule, trạng thái firing của NT548Lab3AppHighErrorRate; giao diện Prometheus đã lọc."],
+        ["Câu 4 — rules", "prometheus-rules-firing.json; prometheus-alerts-firing.png; prometheus-rules-appdown-firing.json", "Cấu trúc rule, trạng thái firing của NT548Lab3AppHighErrorRate sau sửa (value=1, label namespace/job); snapshot AppDown firing khi scale catalog-service về 0; giao diện Prometheus đã lọc."],
         ["Câu 4 — Alertmanager", "alertmanager-firing.png; alertmanager-alerts-firing.json; alertmanager-delivery-metrics*.txt", "Active alert, receiver lab3-slack-email; bộ đếm notifications_total/failed_total của Slack/Email tại firing và sau resolved."],
-        ["Câu 4 — minh chứng gửi thật", "email-firing.png, .eml, .html, .json; email-resolved.png, .eml, .html, .json", "Email [FIRING] nhận 10:31:29 UTC và [RESOLVED] nhận 10:38:09 UTC; nội dung HTML gốc, header, body; không sửa nội dung."],
+        ["Câu 4 — minh chứng gửi thật", "email-firing.png, .eml, .html, .json; email-resolved.png, .eml, .html, .json", "Email [FIRING] nhận 17:11:35 UTC và [RESOLVED] nhận 17:18:14 UTC ngày 18/12/2026; nội dung HTML gốc thể hiện 100%, namespace/job, externalUrl HTTPS; không sửa nội dung."],
         ["Câu 5 — dashboard", "grafana-namespace-overview.png; grafana-app-metrics-normal.png; grafana-app-metrics-firing.png", "Dashboard namespace All + dashboard ứng dụng lúc bình thường và lúc lỗi; ảnh chụp sau khi dữ liệu panel đã render."],
         ["Cấu hình gốc", "monitoring/*.yaml, *.json; platform/*.yaml; apps/**", "Toàn bộ values (không secret), template Alertmanager, JSON dashboard, manifest, mã nguồn và test."],
     ], [3.2, 5.1, 8.7], font_size=7.8, first_col_bold=True)
@@ -1280,7 +1303,7 @@ def main() -> None:
     props.subject = "Prometheus, Grafana, Alertmanager, ServiceMonitor, Cilium Ingress TLS"
     props.author = "Nhóm 1 — NT548.R11"
     props.keywords = "NT548, Lab 03, Kubernetes, Prometheus, Grafana, Alertmanager, Cilium, cert-manager"
-    props.comments = "Báo cáo được tạo từ minh chứng thực tế trong docs/evidence/ ngày 18/12/2026."
+    props.comments = "Báo cáo được tạo từ minh chứng thực tế trong docs/evidence/ ngày 19/12/2026."
 
     add_cover(doc)
     doc.add_page_break()
